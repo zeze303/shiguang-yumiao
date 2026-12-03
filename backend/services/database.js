@@ -8,7 +8,7 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (Boolean(url) !== Boolean(key)) throw new Error('SUPABASE_URL 与 SUPABASE_SERVICE_ROLE_KEY 必须同时配置');
 const supabase = url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 let localFile = path.join(__dirname, '..', 'data', 'db.json');
-const tables = ['app_volunteers', 'app_sessions', 'app_relations', 'app_companion_logs', 'app_growth_poems', 'app_ai_suggestions', 'app_invite_codes', 'growth_students', 'growth_records'];
+const tables = ['app_volunteers', 'app_sessions', 'app_relations', 'app_companion_logs', 'app_growth_poems', 'app_ai_suggestions', 'app_ai_plans', 'app_invite_codes', 'growth_students', 'growth_records'];
 
 // Convert column names only. JSON content/subscores keys belong to their own schemas.
 function toCamel(row) {
@@ -277,7 +277,51 @@ async function revokeInviteCode(id, actorId) {
     return invite;
   });
 }
+async function createPlan(value) {
+  return insert('app_ai_plans', { ...value, status: 'active', updatedAt: new Date().toISOString() });
+}
+async function getPlan(id) {
+  return (await select('app_ai_plans', { id }))[0] || null;
+}
+async function listPlans({ studentId, volunteerId } = {}) {
+  const filters = { ...(studentId === undefined ? {} : { student_id: studentId }), ...(volunteerId === undefined ? {} : { volunteer_id: volunteerId }) };
+  if (supabase) {
+    let query = supabase.from('app_ai_plans').select('*');
+    for (const [column, value] of Object.entries(filters)) query = query.eq(column, value);
+    return unwrap(await query.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(10));
+  }
+  return (await select('app_ai_plans', filters)).sort(newestFirst).slice(0, 10);
+}
+function patchPlan(plan, patches) {
+  if (!Array.isArray(patches) || !patches.length || patches.length > 100 || patches.some(item => !item || typeof item.id !== 'string' || !item.id.trim() || item.id.length > 128 || typeof item.done !== 'boolean' || Object.keys(item).some(key => !['id', 'done'].includes(key))) || new Set(patches.map(item => item.id)).size !== patches.length || patches.some(patch => !plan.items.some(item => item.id === patch.id))) {
+    throw Object.assign(new Error('items 必须为不重复的已有任务 id 和布尔值 done'), { status: 400, code: 'INVALID_PLAN_ITEMS' });
+  }
+  const changes = new Map(patches.map(item => [item.id, item.done]));
+  const now = new Date(Math.max(Date.now(), Date.parse(plan.updatedAt || plan.createdAt) + 1)).toISOString();
+  return { items: plan.items.map(item => changes.has(item.id) ? { ...item, done: changes.get(item.id), done_at: changes.get(item.id) ? (item.done && item.done_at ? item.done_at : now) : null } : item), updated_at: now };
+}
+async function updatePlanItems(id, patches) {
+  if (supabase) {
+    // Optimistic compare-and-swap preserves other task checks across simultaneous requests.
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const plan = await getPlan(id);
+      if (!plan) return null;
+      const update = patchPlan(plan, patches);
+      const result = unwrap(await supabase.from('app_ai_plans').update(update).eq('id', id).eq('updated_at', plan.updatedAt).select().maybeSingle());
+      if (result) return result;
+    }
+    throw Object.assign(new Error('计划正在更新，请重试'), { status: 409, code: 'PLAN_UPDATE_CONFLICT' });
+  }
+  return mutateLocal(state => {
+    const row = state.app_ai_plans.find(item => item.id === id);
+    if (!row) return null;
+    Object.assign(row, patchPlan(toCamel(row), patches));
+    delete row.updatedAt;
+    return row;
+  });
+}
 module.exports = {
+  createPlan, getPlan, listPlans, updatePlanItems,
   mode: supabase ? 'supabase' : 'json', toCamel, toSnake,
   findVolunteerByOpenid, findVolunteerById, findOrCreateVolunteer,
   createSession, findSession, deleteSession, listRelations, hasRelation,

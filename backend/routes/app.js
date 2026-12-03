@@ -8,6 +8,7 @@ const fail = (res, status, message) => res.status(status).json({ success: false,
 const ok = (res, data) => res.json({ success: true, data });
 const privacy = require('../services/privacy');
 const aiUsage = require('../services/aiUsage');
+const { detectRisk } = require('../services/risk');
 
 router.post('/login', async (req, res) => {
   const code = req.body?.code;
@@ -147,12 +148,43 @@ router.post('/companion-logs', async (req, res) => {
   if (!student) return;
   const checked = await contentSecurity.checkText(content, req.volunteer.openid);
   if (!checked.allowed) return fail(res, 422, '记录内容未通过审核');
-  return ok(res, await db.createCompanionLog({ volunteerId: req.volunteer.id, studentId: student.id, type, content: content.trim(), images }, req.get('Idempotency-Key')));
+  const log = await db.createCompanionLog({ volunteerId: req.volunteer.id, studentId: student.id, type, content: content.trim(), images }, req.get('Idempotency-Key'));
+  return ok(res, { ...log, risk: detectRisk(log.content) });
+});
+function safePlan(plan, student) {
+  return { ...plan, period: privacy.filterText(plan.period || '', student), items: plan.items.map(item => ({ ...item, text: privacy.filterText(item.text, student), goal: privacy.filterText(item.goal, student) })) };
+}
+router.post('/plans', async (req, res) => {
+  const student = await accessibleStudent(req, res, req.body?.studentId);
+  if (!student) return;
+  const plan = await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'plan', studentId: student.id }, () => companionAI.generatePlan(student, req.volunteer));
+  // Re-read checks so an idempotent replay does not overwrite the client with stale completion state.
+  return ok(res, safePlan(await db.getPlan(plan.id) || plan, student));
+});
+router.get('/plans', async (req, res) => {
+  const student = await accessibleStudent(req, res, req.query.student_id);
+  if (!student) return;
+  return ok(res, (await db.listPlans({ studentId: student.id })).map(plan => safePlan(plan, student)));
+});
+router.patch('/plans/:id', async (req, res) => {
+  if (!validId(req.params.id)) return fail(res, 400, '计划 id 无效');
+  const plan = await db.getPlan(req.params.id);
+  if (!plan) return fail(res, 404, '计划不存在');
+  const student = await accessibleStudent(req, res, plan.studentId);
+  if (!student) return;
+  const updated = await db.updatePlanItems(plan.id, req.body?.items);
+  if (!updated) return fail(res, 404, '计划不存在');
+  return ok(res, safePlan(updated, student));
 });
 router.post('/ai/suggest', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
   return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'suggest', studentId: student.id }, () => companionAI.generateSuggest(student, req.volunteer)));
+});
+router.post('/ai/trend', async (req, res) => {
+  const student = await accessibleStudent(req, res, req.body?.studentId);
+  if (!student) return;
+  return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'trend', studentId: student.id }, () => companionAI.generateTrend(student, req.volunteer)));
 });
 router.post('/ai/poem', async (req, res) => {
   if (!validText(req.body?.period, 64)) return fail(res, 400, 'period 必须为非空字符串且不超过64字');
@@ -178,6 +210,7 @@ router.get('/poems', async (req, res) => {
       result.period = '已隐藏';
       result.coverUrl = require('../services/images').DEFAULT_COVER;
     }
+    result.sources = privacy.sanitize(Array.isArray(poem.sources) ? poem.sources : [], student || {});
     if (result.createdAt && !Number.isFinite(Date.parse(result.createdAt))) result.createdAt = null;
     if (result.coverUrl !== require('../services/images').DEFAULT_COVER && (!privacy.isSafe(result.coverUrl, student || {}) || !/^https:\/\//.test(result.coverUrl || ''))) result.coverUrl = require('../services/images').DEFAULT_COVER;
     return result;

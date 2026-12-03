@@ -124,11 +124,18 @@ create table if not exists public.app_ai_suggestions (
   id text primary key default gen_random_uuid()::text,
   student_id text not null references public.growth_students(id) on delete cascade,
   volunteer_id text not null references public.app_volunteers(id) on delete cascade,
-  kind text not null check (kind in ('suggest', 'poem')),
+  kind text not null check (kind in ('suggest', 'poem', 'trend')),
   content jsonb not null check (jsonb_typeof(content) = 'object'),
   model text not null default 'deepseek-chat',
   created_at timestamptz not null default now()
 );
+
+-- Existing installations: AI depth batch 1.
+alter table public.app_growth_poems add column if not exists sources jsonb not null default '[]'::jsonb
+  check (jsonb_typeof(sources) = 'array');
+alter table public.app_ai_suggestions drop constraint if exists app_ai_suggestions_kind_check;
+alter table public.app_ai_suggestions add constraint app_ai_suggestions_kind_check
+  check (kind in ('suggest', 'poem', 'trend'));
 
 -- openid 与 (volunteer_id, student_id) 唯一约束已自动创建索引。
 create index if not exists idx_app_sessions_volunteer on public.app_sessions(volunteer_id);

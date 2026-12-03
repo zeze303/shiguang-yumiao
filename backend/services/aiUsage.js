@@ -75,7 +75,7 @@ async function run(accountId, key, payload, task) {
       return value;
     } catch (e) {
       // Keep known domain errors; never persist raw provider errors containing URLs or credentials.
-      const known = ['NO_MATERIAL', 'INVALID_PERIOD'].includes(e.code);
+      const known = ['NO_MATERIAL', 'INVALID_PERIOD', 'NO_TREND_DATA'].includes(e.code);
       const failure = { code: known ? e.code : 'AI_FAILED', message: known ? e.message : '生成服务调用失败，请稍后使用同一操作键重试' };
       await transaction(ledger => { if (ledger.requests[id]) Object.assign(ledger.requests[id], { state: 'failed', error: failure }); });
       throw Object.assign(error(known ? e.status : [422, 429, 502, 503].includes(e.status) ? e.status : 502, failure.message), { code: failure.code });
