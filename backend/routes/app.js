@@ -138,7 +138,7 @@ router.get('/companion-logs', async (req, res) => {
   const filters = await listScope(req, res);
   if (!filters) return;
   if (req.volunteer.role !== 'admin') filters.volunteerId = req.volunteer.id;
-  return ok(res, (await db.listCompanionLogs(filters)).sort(db.newestFirst));
+  return ok(res, (await db.listCompanionLogs(filters)).sort(db.newestFirst).slice(0, 20).map(log => ({ ...log, risk: detectRisk(log.content) })));
 });
 router.post('/companion-logs', async (req, res) => {
   const { studentId, student_id, type, content, images = [] } = req.body || {};
