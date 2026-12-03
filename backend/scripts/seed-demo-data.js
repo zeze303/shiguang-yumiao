@@ -103,16 +103,79 @@ function missingRows(table, candidates, existing) {
   const keys = new Set(existing.map(row => naturalKey(table, row)));
   return candidates.filter(row => { const key = naturalKey(table, row); if (keys.has(key)) return false; keys.add(key); return true; });
 }
-function verifyData(students, data) {
+// 只接受内容一致的真实来源；不修改候选诗或数据库行。
+function resolvePoemSources(poems, demo, actual) {
+  const conflicts = [], resolved = [];
+  for (const poem of poems) {
+    const sources = [], problems = [];
+    for (const source of poem.sources || []) {
+      const table = source.type === 'record' ? 'growth_records' : source.type === 'log' ? 'app_companion_logs' : null;
+      const candidate = table && demo[table].find(r => r.id === source.id && r.student_id === poem.student_id);
+      const matches = candidate ? actual[table].filter(r => naturalKey(table, r) === naturalKey(table, candidate)) : [];
+      // 同一稳定主键的内容发生变化时，日志自然键也会变化，仍必须认作冲突。
+      const idMatch = candidate && actual[table].find(r => r.id === candidate.id);
+      if (idMatch && !matches.some(r => r.id === idMatch.id)) matches.push(idMatch);
+      const contentKey = source.type === 'record' ? 'comment_overall' : 'content';
+      if (!candidate || !matches.length || matches.some(r => r.student_id !== poem.student_id || r[contentKey] !== candidate[contentKey])) {
+        problems.push({ type: source.type, expected_id: source.id, actual_ids: matches.map(r => r.id), reason: '来源缺失、归属不同或内容与演示预期不一致' });
+      } else {
+        sources.push({ ...source, id: matches[0].id });
+      }
+    }
+    if (!sources.length && !problems.length) problems.push({ reason: '来源为空' });
+    if (problems.length) conflicts.push({ status: 'conflict', student_id: poem.student_id,
+      name: demo.students.find(s => s.id === poem.student_id)?.name, poem_id: poem.id, period: poem.period, reasons: problems });
+    else resolved.push({ ...poem, sources });
+  }
+  return { poems: resolved, conflicts };
+}
+function verifyData(students, data, conflicts = []) {
   return students.map(student => {
     const records = data.growth_records.filter(r => r.student_id === student.id);
     const periods = new Set(records.map(r => r.period));
     const logs = data.app_companion_logs.filter(r => r.student_id === student.id).length;
-    const poems = data.app_growth_poems.filter(r => r.student_id === student.id).length;
+    const poems = data.app_growth_poems.filter(r => r.student_id === student.id);
+    const plans = data.app_ai_plans.filter(r => r.student_id === student.id);
+    const demoErrors = conflicts.filter(c => c.student_id === student.id).map(c => `诗 ${c.poem_id} (${c.period}) 来源内容冲突（conflict）`);
+    if (STORIES.slice(0, 10).some(s => s[1] === student.id)) {
+      const targetPlans = plans.filter(p => p.period === '2026-09');
+      if (!targetPlans.length) demoErrors.push('2026-09目标计划缺失');
+      for (const plan of targetPlans) if (!Array.isArray(plan.items) || plan.items.length !== 3) demoErrors.push(`计划 ${plan.id} 必须有3项任务`);
+    }
+    for (const poem of poems) {
+      if (!Array.isArray(poem.sources) || !poem.sources.length) {
+        demoErrors.push(`诗 ${poem.id} 来源为空`);
+        continue;
+      }
+      for (const source of poem.sources) {
+        const table = source?.type === 'record' ? 'growth_records' : source?.type === 'log' ? 'app_companion_logs' : null;
+        const actual = table && data[table].find(r => r.id === source.id);
+        if (!actual || actual.student_id !== student.id) demoErrors.push(`诗 ${poem.id} 来源 ${source?.id} 缺失或不属于同一孩子`);
+      }
+    }
+    // 本轮只验收目标四期，历史其他周期保持原样、不要求补齐子指标。
+    for (const period of PERIODS) {
+      const targetRecords = records.filter(r => r.period === period);
+      if (!targetRecords.length) demoErrors.push(`${period} 成长记录缺失，无法验收子指标`);
+      for (const record of targetRecords) {
+        let subscores = record.subscores;
+        if (typeof subscores === 'string') {
+          try { subscores = JSON.parse(subscores); } catch { subscores = null; }
+        }
+        for (const [dim, spec] of Object.entries(SCOPE)) {
+          const subs = subscores?.[dim];
+          if (!subs || Array.isArray(subs) || Object.keys(subs).length !== spec.keys.length ||
+              !spec.keys.every(k => Number.isFinite(subs[k]) && subs[k] >= 0 && subs[k] <= spec.perScore) ||
+              spec.keys.reduce((sum, k) => sum + subs[k], 0) !== record[dim]) {
+            demoErrors.push(`记录 ${record.id} (${period}) ${dim} 子指标须为${spec.keys.length}项且求和等于维度分`);
+          }
+        }
+      }
+    }
     return { name: student.name, student_id: student.id, records: records.length, periods: periods.size,
-      target_periods: PERIODS.filter(p => periods.has(p)).length, logs, poems,
-      plans: data.app_ai_plans.filter(r => r.student_id === student.id).length,
-      ok: PERIODS.every(p => periods.has(p)) && logs >= 3 && poems >= 1 };
+      target_periods: PERIODS.filter(p => periods.has(p)).length, logs, poems: poems.length, plans: plans.length,
+      profileOk: PERIODS.every(p => periods.has(p)) && logs >= 3 && poems.length >= 1,
+      demoOk: demoErrors.length === 0, demoErrors };
   });
 }
 async function readTable(db, table) {
@@ -144,6 +207,15 @@ async function main() {
     const volunteers = await readTable(db, 'app_volunteers');
     const before = {};
     for (const table of TABLES) before[table] = await readTable(db, table);
+    if (process.argv.includes('--verify-only')) {
+      const { conflicts } = resolvePoemSources(expected.app_growth_poems, expected, before);
+      const verification = verifyData(students, before, conflicts);
+      const profileOk = verification.every(r => r.profileOk);
+      const demoOk = verification.every(r => r.demoOk) && conflicts.length === 0;
+      console.log(JSON.stringify({ readOnly: true, profileOk, demoOk, conflicts, verification }, null, 2));
+      if (!profileOk || !demoOk) process.exitCode = 1;
+      return;
+    }
     const relations = await readTable(db, 'app_relations');
     const eligible = volunteers.filter(v => v.status === 'active' && ['admin', 'volunteer'].includes(v.role));
     // 优先已有管理账号；不创建虚假志愿者，也不修改权限或绑定关系。
@@ -158,17 +230,17 @@ async function main() {
     }
     const initialSnapshot = structuredClone(before);
     console.log('执行前统计：', Object.fromEntries(TABLES.map(t => [t, before[t].length])));
-    // 先计算所有待写内容和来源映射，确保已有同周期记录被复用时 sources 指向真实 ID。
     const pending = Object.fromEntries(TABLES.map(t => [t, missingRows(t, demo[t], before[t])]));
-    for (const poem of pending.app_growth_poems) for (const source of poem.sources) {
-      const table = source.type === 'record' ? 'growth_records' : 'app_companion_logs';
-      const candidate = demo[table].find(r => r.id === source.id);
-      const actual = before[table].find(r => naturalKey(table, r) === naturalKey(table, candidate)) || candidate;
-      source.id = actual.id;
-      source.excerpt = [...(source.type === 'record' ? actual.comment_overall || `${actual.period}：心理${actual.psychology}，美育${actual.aesthetic}，财商${actual.finance}，行为${actual.behavior}` : actual.content)].slice(0, 40).join('');
-    }
     const statistics = {};
+    let conflicts = [];
     for (const table of TABLES) {
+      if (table === 'app_growth_poems') {
+        // 来源表写完后回读，再检查内容，避免用预期行掩盖远端竞争产生的冲突。
+        const actual = { growth_records: await readTable(db, 'growth_records'), app_companion_logs: await readTable(db, 'app_companion_logs') };
+        const resolved = resolvePoemSources(demo.app_growth_poems, demo, actual);
+        conflicts = resolved.conflicts;
+        pending[table] = missingRows(table, resolved.poems, before[table]);
+      }
       let inserted = 0, raced = 0;
       for (const row of pending[table]) {
         const { error } = await db.from(table).insert(row);
@@ -179,7 +251,8 @@ async function main() {
           raced++;
         } else inserted++;
       }
-      statistics[table] = { before: before[table].length, inserted, skipped: demo[table].length - pending[table].length + raced };
+      const conflict = table === 'app_growth_poems' ? conflicts.filter(c => !before[table].some(r => r.student_id === c.student_id && r.period === c.period)).length : 0;
+      statistics[table] = { before: before[table].length, inserted, conflict, skipped: demo[table].length - pending[table].length - conflict + raced };
       console.log(`${table}：新增 ${inserted}，跳过 ${statistics[table].skipped}`);
     }
     const after = {};
@@ -188,19 +261,24 @@ async function main() {
       statistics[table].after = after[table].length;
       for (const old of initialSnapshot[table]) assert.deepEqual(after[table].find(r => r.id === old.id), old, `${table} 原记录发生变化`);
     }
-    const verification = verifyData(students, after);
-    const report = { generated_at: new Date().toISOString(), synthetic: true, statistics, verification,
+    const verification = verifyData(students, after, conflicts);
+    const profileOk = verification.every(r => r.profileOk);
+    const demoOk = verification.every(r => r.demoOk) && conflicts.length === 0;
+    const report = { generated_at: new Date().toISOString(), synthetic: true, statistics, conflicts, profileOk, demoOk, verification,
       notes: ['演示叙事并非真实访谈。', '子指标为贡献分，心理5项各0–20，其他4项各0–25；四维分55–88。', '已有数据不修改；名单固定；自然键为孩子+周期，日志为孩子+内容。', '只验证本脚本未改变已有行；不修改志愿者账号、角色或绑定。'] };
     const reportPath = path.join(__dirname, '..', 'data', 'seed-demo-data-report.json');
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
     console.log('执行后统计：', Object.fromEntries(TABLES.map(t => [t, after[t].length])));
     console.table(verification);
-    assert.ok(verification.every(r => r.ok), '核对未全部通过，参见报告');
-    console.log('全部34名孩子通过核对。报告：data/seed-demo-data-report.json');
+    console.log(`profileOk（最低档案完整性）：${profileOk}；demoOk（本轮演示验收）：${demoOk}`);
+    for (const row of verification.filter(r => !r.demoOk)) console.log(`${row.name} (${row.student_id})：${row.demoErrors.join('；')}`);
+    for (const conflict of conflicts) console.log(`conflict：${conflict.name} (${conflict.student_id}) ${conflict.period} 诗来源冲突，保留已有数据`);
+    console.log('分组验收报告：data/seed-demo-data-report.json');
+    if (!profileOk || !demoOk) process.exitCode = 1;
   } finally {
     fs.closeSync(lock);
     fs.unlinkSync(lockPath);
   }
 }
 if (require.main === module) main().catch(error => { console.error('补数中止：', error.message); process.exitCode = 1; });
-module.exports = { buildData, missingRows, verifyData };
+module.exports = { buildData, missingRows, resolvePoemSources, verifyData };
