@@ -1,17 +1,20 @@
 page {
   --brand-primary: #c0392b;
-  --brand-deep: #8b1a1a;
-  --accent-gold: #d4a74a;
+  --brand-deep: #7a1414;
+  --accent-gold: #b8862e;
   --accent-gold-light: #e8d5a0;
-  --surface-paper: #fdf8f0;
-  --surface-background: #f5f0eb;
-  --text-primary: #2c1810;
-  --text-secondary: rgba(44,24,16,.68);
-  --border-default: rgba(44,24,16,.12);
-  --border-subtle: rgba(44,24,16,.055);
+  --surface-paper: #fdf9ef;
+  --surface-background: #f7efdc;
+  --ink-strong: #1a0e07;
+  --gold-strong: #b8862e;
+  --paper-fiber: rgba(150,105,43,.28);
+  --text-primary: #24160d;
+  --text-secondary: rgba(36,22,13,.72);
+  --border-default: rgba(36,22,13,.12);
+  --border-subtle: rgba(36,22,13,.055);
   --dimension-psychology: #6b4c8a;
   --dimension-aesthetic: #c0392b;
-  --dimension-finance: #d4a74a;
+  --dimension-finance: #a8761f;
   --dimension-behavior: #2d7d46;
   --tint-red: rgba(192,57,43,.08);
   --tint-gold: rgba(212,167,74,.12);
@@ -29,9 +32,11 @@ page {
   --radius-control: 20rpx;
   --radius-button: 24rpx;
   --radius-avatar: 28rpx;
-  --radius-card: 32rpx;
+  --radius-card: 28rpx;
+  --radius-hero: 36rpx;
   --radius-large: 36rpx;
   --radius-pill: 36rpx;
+  --font-hero: 96rpx;
   --font-display: 60rpx;
   --font-page: 48rpx;
   --font-profile: 44rpx;
@@ -43,7 +48,13 @@ page {
   --font-caption: 24rpx;
   --font-meta: 24rpx;
   --font-tab: 22rpx;
-  background: var(--surface-background);
+  background-color: var(--surface-background);
+  background-image:
+    radial-gradient(ellipse 52% 38% at 18% 8%, rgba(255,255,255,.95), transparent 64%),
+    radial-gradient(ellipse 40% 30% at 76% 22%, rgba(255,252,242,.75), transparent 62%),
+    radial-gradient(ellipse 58% 42% at 62% 90%, rgba(216,188,142,.42), transparent 66%),
+    repeating-linear-gradient(89deg, rgba(150,105,43,.035) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(1deg, rgba(150,105,43,.025) 0 1px, transparent 1px 13px);
   color: var(--text-primary);
   font: 28rpx/1.714 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
 }
@@ -92,10 +103,60 @@ text {
 
 .card {
   padding: 32rpx;
-  background: var(--surface-paper);
-  border: 2rpx solid var(--border-subtle);
-  border-radius: 32rpx;
-  box-shadow: 0 8rpx 32rpx rgba(44,24,16,.045);
+  background-color: var(--surface-paper);
+  background-image: radial-gradient(ellipse 60% 50% at 28% 18%, rgba(255,255,255,.75), transparent 70%);
+  border: 2rpx solid rgba(184,134,46,.16);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8rpx 26rpx rgba(120,80,40,.05), 0 2rpx 0 rgba(255,255,255,.9) inset;
+}
+
+.card-hero {
+  padding: 40rpx;
+  border-radius: var(--radius-hero);
+  border-color: rgba(184,134,46,.24);
+  box-shadow: 0 16rpx 46rpx rgba(120,80,40,.09), 0 2rpx 0 rgba(255,255,255,.9) inset;
+}
+
+.card-flat {
+  box-shadow: none;
+  background-image: none;
+}
+
+.card-deep {
+  background: linear-gradient(150deg,#8d1c1c 0%,#6d1010 58%,#5a0c0c 100%);
+  background-image: radial-gradient(circle at 88% 14%, rgba(216,183,106,.32), transparent 46%);
+  border-color: transparent;
+  color: #fff6e9;
+  box-shadow: 0 16rpx 34rpx rgba(109,16,16,.26);
+}
+
+.card-deep .section-title,
+.card-deep .title,
+.card-deep .text {
+  color: #fff6e9;
+}
+
+.number-hero {
+  font-size: var(--font-hero);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--brand-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.number-large {
+  font-size: 72rpx;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--brand-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.gold-rule {
+  height: 2rpx;
+  background: linear-gradient(90deg,transparent,rgba(184,134,46,.45),rgba(184,134,46,.08),transparent);
 }
 
 .row {
