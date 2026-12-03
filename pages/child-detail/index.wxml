@@ -47,14 +47,6 @@
         <view>
           <text
             class="number"
-          >{{student.total===null?'—':student.total}}</text>
-          <text
-            class="metadata"
-          >综合观察分</text>
-        </view>
-        <view>
-          <text
-            class="number"
           >{{logs.length}}</text>
           <text
             class="metadata"
@@ -94,6 +86,10 @@
           class="small"
         >{{student.period}}</text>
       </view>
+      <view class="score-hero">
+        <text class="number-hero">{{student.total===null?'—':student.total}}</text>
+        <text class="metadata">综合观察分</text>
+      </view>
       <view
         wx:if="{{student.hasScores}}"
         class="radar"
@@ -114,16 +110,11 @@
           wx:for="{{student.dimensions}}"
           wx:key="key"
         >
-          <text
-            class="number"
-            style="color:{{item.key==='finance'?'#2c1810':item.color}}"
-          >{{item.value===null?'—':item.value}}</text>
-          <text
-            class="metadata"
-          ><text
-              class="dot"
-              style="background:{{item.color}}"
-            />{{item.label}}</text>
+          <view class="dimension-reading">
+            <text class="dot dimension-{{item.key}}" />
+            <text class="number">{{item.value===null?'—':item.value}}</text>
+          </view>
+          <text class="metadata">{{item.label}}</text>
         </view>
       </view>
       <view

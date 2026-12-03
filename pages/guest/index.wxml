@@ -9,8 +9,8 @@
     >拾光育苗 · 陪伴手册</view>
     <view
       class="title serif"
-    >成长有迹，
-心自成诗</view>
+    >成长有迹</view>
+    <view class="guest-slogan serif">心自成诗</view>
     <view
       class="intro-copy"
     >面向乡村留守儿童帮扶志愿者的 AI 陪伴助手。</view>
@@ -68,27 +68,29 @@
       class="card"
     >
       <view
-        class="number"
+        class="number number-large"
       >{{overview.student_count}}</view>
       <view
         class="small"
       >孩子数</view>
     </view>
+    <view class="gold-rule" />
     <view
       class="card"
     >
       <view
-        class="number"
+        class="number number-large"
       >{{overview.school_count}}</view>
       <view
         class="small"
       >学校数</view>
     </view>
+    <view class="gold-rule" />
     <view
       class="card"
     >
       <view
-        class="number"
+        class="number number-large"
       >{{overview.record_count}}</view>
       <view
         class="small"
@@ -110,7 +112,7 @@
     class="error-inline"
   >{{sessionError}}。仍可查看公开介绍与统计。</view>
   <view
-    class="card section"
+    class="card card-hero card-deep invitation section"
   >
     <view
       class="section-title"

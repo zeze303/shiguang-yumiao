@@ -1,5 +1,5 @@
 <button
-  class="card full-card"
+  class="card card-flat full-card {{student.urgent || student.level === '预警' || student.level === '高危' ? 'needs-followup' : ''}}"
   bindtap="open"
 >
   <view
@@ -26,6 +26,19 @@
         src="/assets/icons/alert-active.svg"
       />{{student.urgent || student.level === '预警' || student.level === '高危' ? '需跟进' : student.level}}</view>
   </view>
+  <view class="latest-activity">
+    <text class="activity-label">最新动态</text>
+    <text>最近陪伴 {{student.last || '暂无'}}</text>
+  </view>
+  <view
+    class="card-footer"
+  >
+    <text>{{admin ? (student.is_paired === false ? '尚未结对' : student.volunteer_name ? '结对人 · ' + student.volunteer_name : student.is_paired === true ? '已结对' : '结对状态待确认') : '观察周期'}} · {{student.period || '暂无成长观察'}}</text>
+    <image
+      class="icon small-icon"
+      src="/assets/icons/arrow.svg"
+    />
+  </view>
   <view
     class="mini-grid"
   >
@@ -49,13 +62,5 @@
       </view>
     </view>
   </view>
-  <view
-    class="card-footer"
-  >
-    <text>{{admin ? (student.is_paired === false ? '尚未结对' : student.volunteer_name ? '结对人 · ' + student.volunteer_name : student.is_paired === true ? '已结对' : '结对状态待确认') : '最近陪伴 ' + (student.last || '暂无')}} · {{student.period || '暂无成长观察'}}</text>
-    <image
-      class="icon small-icon"
-      src="/assets/icons/arrow.svg"
-    />
-  </view>
+
 </button>

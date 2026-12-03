@@ -6,6 +6,19 @@
   margin-top: 8rpx;
 }
 
+.companion-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.intro > .seal {
+  align-self: flex-start;
+  margin-top: 8rpx;
+}
+
 .hero {
   position: relative;
   overflow: hidden;

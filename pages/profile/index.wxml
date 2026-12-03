@@ -19,7 +19,7 @@
     wx:if="{{status === 'ready'}}"
   >
     <view
-      class="profile-hero"
+      class="card card-hero card-deep profile-hero"
     >
       <view
         class="row"
@@ -141,7 +141,7 @@
       </button>
     </view>
     <button
-      class="btn secondary full section"
+      class="logout-caption"
       bindtap="logout"
       disabled="{{logoutBusy}}"
     >退出登录</button>

@@ -15,7 +15,11 @@
       >{{profile.name || '你'}}，陪伴从这里开始</view>
       <view
         class="subtitle"
-      >你正陪伴 {{items.length}} 位孩子，慢慢生长，一起向光。</view>
+      >慢慢生长，一起向光。</view>
+      <view class="companion-count">
+        <text class="number-hero">{{items.length}}</text>
+        <text class="small">位孩子 · 正在陪伴</text>
+      </view>
     </view>
     <view
       class="seal"
