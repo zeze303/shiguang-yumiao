@@ -17,7 +17,12 @@
         <label class="label" for="profile-org">所属组织</label>
         <text class="metadata">{{orgCount}}/30</text>
       </view>
-      <input id="profile-org" class="input {{orgError ? 'input-error' : ''}}" value="{{org}}" maxlength="30" placeholder="选填，可留空" data-field="org" bindinput="input" disabled="{{saving}}" />
+      <picker id="profile-org" mode="selector" range="{{orgOptions}}" value="{{orgIndex}}" bindchange="changeOrg" disabled="{{saving}}">
+        <view class="input org-trigger {{orgError ? 'input-error' : ''}} {{saving ? 'org-disabled' : ''}}">
+          <text class="org-value">{{orgOptions[orgIndex]}}</text>
+          <image class="org-arrow" src="/assets/icons/profile/arrow.svg" mode="aspectFit" />
+        </view>
+      </picker>
       <view wx:if="{{orgError}}" class="field-error">{{orgError}}</view>
       <view class="row between org-help">
         <text class="field-hint">清空后，「我的」页不再显示组织。</text>

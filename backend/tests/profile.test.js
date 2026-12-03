@@ -94,7 +94,7 @@ test('authenticated profile editing', async t => {
 
   await t.test('new accounts receive default organization but existing cleared organization stays empty', async () => {
     const created = await db.findOrCreateVolunteer('new-profile-user');
-    assert.equal(created.org, '拾光育苗项目组');
+    assert.equal(created.org, '心迹成诗项目组');
     await db.updateVolunteerProfile(created.id, { org: '' });
     assert.equal((await db.findOrCreateVolunteer('new-profile-user')).org, '');
     const guestSession = await db.createSession(created.id);

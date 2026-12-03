@@ -116,19 +116,36 @@ async function findVolunteerByOpenid(openid) {
 async function findVolunteerById(id) {
   return (await select('app_volunteers', { id }))[0] || null;
 }
+function defaultVolunteerName(volunteers) {
+  const names = new Set(volunteers.map(volunteer => volunteer.name));
+  let sequence = volunteers.length + 1;
+  while (names.has(`志愿者${String(sequence).padStart(3, '0')}`)) sequence++;
+  return `志愿者${String(sequence).padStart(3, '0')}`;
+}
+// ponytail: serializes registrations in this process; multiple instances need database coordination.
+let volunteerCreations = Promise.resolve();
 async function findOrCreateVolunteer(openid) {
   const existing = await findVolunteerByOpenid(openid);
   if (existing) return existing;
-  const row = { id: crypto.randomUUID(), openid, name: '', phone: '', avatar: '', org: '拾光育苗项目组', role: 'guest', status: 'active', created_at: new Date().toISOString() };
+  const row = { id: crypto.randomUUID(), openid, name: '', phone: '', avatar: '', org: '心迹成诗项目组', role: 'guest', status: 'active', created_at: new Date().toISOString() };
   if (supabase) {
-    // Ignore duplicate openid on concurrent logins; never overwrite role/profile.
-    const { error } = await supabase.from('app_volunteers').upsert(row, { onConflict: 'openid', ignoreDuplicates: true });
-    if (error) throw error;
-    return findVolunteerByOpenid(openid);
+    const result = volunteerCreations.then(async () => {
+      const volunteers = await select('app_volunteers');
+      const found = volunteers.find(volunteer => volunteer.openid === openid);
+      if (found) return found;
+      row.name = defaultVolunteerName(volunteers);
+      // Ignore duplicate openid on concurrent logins; never overwrite role/profile.
+      const { error } = await supabase.from('app_volunteers').upsert(row, { onConflict: 'openid', ignoreDuplicates: true });
+      if (error) throw error;
+      return findVolunteerByOpenid(openid);
+    });
+    volunteerCreations = result.catch(() => {});
+    return result;
   }
   return mutateLocal(state => {
     const found = state.app_volunteers.find(v => v.openid === openid);
     if (found) return found;
+    row.name = defaultVolunteerName(state.app_volunteers);
     state.app_volunteers.push(row);
     return row;
   });

@@ -20,6 +20,33 @@
 
 .input {
   height: 96rpx;
+  line-height: 96rpx;
+  padding: 0 24rpx;
+}
+
+.org-trigger {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.org-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-arrow {
+  flex: none;
+  width: 32rpx;
+  height: 32rpx;
+  transform: rotate(90deg);
+}
+
+.org-disabled {
+  opacity: .6;
 }
 
 .input-error {

@@ -3,6 +3,7 @@ const ui = require('../../utils/page');
 Page({
   data: {
     status: 'loading', error: '', name: '', org: '',
+    orgOptions: ['心迹成诗项目组', '不填写'], orgIndex: 0,
     nameCount: 0, orgCount: 0, nameError: '', orgError: '', saveError: '', saving: false
   },
   onLoad() {
@@ -13,18 +14,28 @@ Page({
     if (!(await ui.guard(this))) return;
     const profile = this.data.profile || {};
     const name = profile.name || '';
-    const org = profile.org || '';
-    this.setData({ status: 'ready', name, org, nameCount: Array.from(name).length, orgCount: Array.from(org).length });
+    const orgOptions = ['心迹成诗项目组', '不填写'];
+    const org = profile.org || orgOptions[0];
+    // “不填写”是清空选项；同名历史组织也保留为独立选项。
+    let orgIndex = org === orgOptions[0] ? 0 : -1;
+    if (orgIndex < 0) orgIndex = orgOptions.push(org) - 1;
+    this.setData({ status: 'ready', name, org, orgOptions, orgIndex, nameCount: Array.from(name).length, orgCount: Array.from(org).length });
   },
   input(e) {
     const field = e.currentTarget.dataset.field;
-    if (this.data.saving || !['name', 'org'].includes(field)) return;
+    if (this.data.saving || field !== 'name') return;
     const value = e.detail.value;
     this.setData({ [field]: value, [field + 'Count']: Array.from(value).length, [field + 'Error']: '', saveError: '' });
   },
-  clearOrg() {
+  changeOrg(e) {
     if (this.data.saving) return;
-    this.setData({ org: '', orgCount: 0, orgError: '', saveError: '' });
+    const orgIndex = Number(e.detail.value);
+    if (!Number.isInteger(orgIndex) || orgIndex < 0 || orgIndex >= this.data.orgOptions.length) return;
+    const org = orgIndex === 1 ? '' : this.data.orgOptions[orgIndex];
+    this.setData({ orgIndex, org, orgCount: Array.from(org).length, orgError: '', saveError: '' });
+  },
+  clearOrg() {
+    this.changeOrg({ detail: { value: 1 } });
   },
   async save() {
     if (this.data.saving || this.data.status !== 'ready') return;
