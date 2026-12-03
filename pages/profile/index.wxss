@@ -1,75 +1,115 @@
 .profile-hero {
-  padding: 48rpx 32rpx;
+  padding: 40rpx 32rpx 32rpx;
   background-color: var(--brand-deep);
   border-radius: var(--radius-hero);
   color: var(--surface-paper);
 }
 
+.profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
 .profile-title {
+  min-width: 0;
   font-size: var(--font-profile);
-  line-height: 62rpx;
+  line-height: 1.4;
   font-weight: 600;
 }
 
+.role-pill {
+  flex: none;
+  padding: 2rpx 12rpx;
+  border: 2rpx solid rgba(232,213,160,.35);
+  border-radius: var(--radius-pill);
+  font-size: 20rpx;
+  line-height: 1.6;
+  background: var(--tint-gold);
+  color: var(--accent-gold-light);
+  white-space: nowrap;
+}
+
+.profile-org {
+  margin-top: 12rpx;
+  font-size: var(--font-caption);
+  color: var(--accent-gold-light);
+}
+
 .profile-hero .avatar {
-  width: 128rpx;
-  height: 128rpx;
   background: var(--tint-gold);
   color: var(--accent-gold-light);
   border: 2rpx solid rgba(184,134,46,.45);
 }
 
-.profile-hero .tag {
-  margin-top: 12rpx;
-  background: var(--tint-gold);
-  color: var(--accent-gold-light);
+.profile-stats {
+  display: flex;
+  margin-top: 32rpx;
+  padding: 28rpx 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-paper);
 }
 
-.profile-hero .small,
-.profile-hero .metadata,
-.profile-hero .muted {
-  color: var(--accent-gold-light);
+.profile-stats > view {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  border-right: 2rpx solid var(--border-default);
 }
 
-.profile-hero .summary-grid > view {
-  border-color: rgba(184,134,46,.3);
+.profile-stats > view:last-child {
+  border: 0;
 }
 
-.profile-hero .number {
-  font-size: var(--font-page);
-  line-height: 68rpx;
+.profile-stats .number-large {
+  display: block;
+  font-size: 48rpx;
+  line-height: 1.2;
   font-weight: 700;
-  color: var(--surface-paper);
+  color: var(--brand-deep);
 }
 
-.info-table {
-  margin-top: 40rpx;
-  border-top: 2rpx solid rgba(184,134,46,.3);
+.stat-label {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-secondary);
 }
 
-.info-table>view {
-  font-size: var(--font-compact);
-  padding: 24rpx 0;
-  border-bottom: 2rpx solid rgba(184,134,46,.3);
+.profile-menu {
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 48rpx;
 }
 
 .list-row {
   min-height: 116rpx;
+  padding-top: 24rpx;
+  padding-bottom: 24rpx;
 }
 
-.logout-caption {
+.menu-hover {
+  opacity: .65;
+}
+
+.profile-footer {
+  margin-top: 32rpx;
+}
+
+.logout-caption,
+.version {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   min-height: 88rpx;
-  margin-top: 32rpx;
+  padding: 16rpx 0;
   font-size: var(--font-caption);
   line-height: 38rpx;
+  text-align: center;
   color: var(--text-secondary);
 }
 
 .version {
-  margin-top: 8rpx;
-  font-size: var(--font-caption);
+  margin-top: 0;
 }

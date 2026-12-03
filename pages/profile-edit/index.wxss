@@ -1,0 +1,47 @@
+.profile-form {
+  background-color: var(--surface-paper);
+}
+
+.profile-form .section-title {
+  color: var(--brand-deep);
+}
+
+.profile-form .subtitle {
+  margin-bottom: 40rpx;
+}
+
+.field-heading {
+  margin-bottom: 16rpx;
+}
+
+.field-heading .label {
+  margin-bottom: 0;
+}
+
+.input {
+  height: 96rpx;
+}
+
+.input-error {
+  border-color: var(--brand-deep);
+}
+
+.org-field {
+  margin-bottom: 0;
+}
+
+.org-help {
+  min-height: 88rpx;
+  gap: 16rpx;
+}
+
+.org-help .field-hint {
+  flex: 1;
+  margin-top: 0;
+}
+
+.org-help .text-btn {
+  flex: none;
+  justify-content: center;
+  min-width: 88rpx;
+}

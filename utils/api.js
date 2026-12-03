@@ -186,6 +186,7 @@ const relations = () =>
     .then(list)
     .then((rows) => rows.map(relation));
 module.exports = {
+  updateProfile: (payload) => request('/profile', { method: 'PATCH', data: payload }),
   publicOverview: () => request('/public/overview', { auth: false }).then(publicOverview),
   redeem: (code) =>
     request('/redeem', { method: 'POST', data: { code: code.trim() } }).then((raw) => ({

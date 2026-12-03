@@ -119,7 +119,7 @@ async function findVolunteerById(id) {
 async function findOrCreateVolunteer(openid) {
   const existing = await findVolunteerByOpenid(openid);
   if (existing) return existing;
-  const row = { id: crypto.randomUUID(), openid, name: '', phone: '', avatar: '', org: '', role: 'guest', status: 'active', created_at: new Date().toISOString() };
+  const row = { id: crypto.randomUUID(), openid, name: '', phone: '', avatar: '', org: '拾光育苗项目组', role: 'guest', status: 'active', created_at: new Date().toISOString() };
   if (supabase) {
     // Ignore duplicate openid on concurrent logins; never overwrite role/profile.
     const { error } = await supabase.from('app_volunteers').upsert(row, { onConflict: 'openid', ignoreDuplicates: true });
@@ -130,6 +130,16 @@ async function findOrCreateVolunteer(openid) {
     const found = state.app_volunteers.find(v => v.openid === openid);
     if (found) return found;
     state.app_volunteers.push(row);
+    return row;
+  });
+}
+async function updateVolunteerProfile(id, patch) {
+  const update = Object.fromEntries(['name', 'org'].filter(field => Object.hasOwn(patch, field)).map(field => [field, patch[field]]));
+  if (supabase) return unwrap(await supabase.from('app_volunteers').update(update).eq('id', id).select().maybeSingle());
+  return mutateLocal(state => {
+    const row = state.app_volunteers.find(volunteer => volunteer.id === id);
+    if (!row) return null;
+    Object.assign(row, update);
     return row;
   });
 }
@@ -323,7 +333,7 @@ async function updatePlanItems(id, patches) {
 module.exports = {
   createPlan, getPlan, listPlans, updatePlanItems,
   mode: supabase ? 'supabase' : 'json', toCamel, toSnake,
-  findVolunteerByOpenid, findVolunteerById, findOrCreateVolunteer,
+  findVolunteerByOpenid, findVolunteerById, findOrCreateVolunteer, updateVolunteerProfile,
   createSession, findSession, deleteSession, listRelations, hasRelation,
   listStudents, findStudent, listRecords,
   createInviteCode, findInviteCode, redeemInviteCode, revokeInviteCode,

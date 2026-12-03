@@ -9,8 +9,15 @@ Page({
     if (!(await ui.guard(this))) return;
     try {
       if (['volunteer', 'admin'].includes(this.data.role)) {
-        const [s, l, p] = await Promise.all([api.students(), api.logs(), api.poems()]);
-        this.setData({ counts: [s.length, l.length, p.length] });
+        const [s, l, p] = await Promise.all([
+          this.data.role === 'admin' ? api.adminStudents() : api.students(),
+          api.logs(),
+          this.data.role === 'admin' ? api.inviteCodes() : api.poems()
+        ]);
+        const pairedCount = this.data.role === 'admin'
+          ? s.filter((student) => student.is_paired === true).length
+          : s.length;
+        this.setData({ counts: [pairedCount, l.length, p.length] });
       }
       this.setData({
         status: this.data.profile ? 'ready' : 'empty',
@@ -19,14 +26,14 @@ Page({
         menus:
           this.data.role === 'admin'
             ? [
-                { id: 'info', icon: 'user', text: '管理员信息' },
+                { id: 'edit', icon: 'user', text: '编辑资料' },
                 { id: 'overview', icon: 'grid', text: '管理总览' },
                 { id: 'students', icon: 'sprout', text: '孩子管理' },
                 { id: 'volunteers', icon: 'users', text: '志愿者管理' },
                 { id: 'invites', icon: 'shield', text: '邀请码管理' }
               ]
             : [
-                { id: 'info', icon: 'user', text: '志愿者信息' },
+                { id: 'edit', icon: 'user', text: '编辑资料' },
                 { id: 'pairing', icon: 'link', text: '结对管理' },
                 { id: 'logs', icon: 'pencil', text: '我的陪伴记录' }
               ],
@@ -44,6 +51,10 @@ Page({
   },
   menu(e) {
     const name = e.currentTarget.dataset.id;
+    if (name === 'edit') {
+      ui.navigate('profile-edit');
+      return;
+    }
     if (name === 'invites') {
       ui.navigate('invite-codes');
       return;
@@ -65,7 +76,6 @@ Page({
       return;
     }
     const copy = {
-      info: '资料更正请联系组织管理员。当前接口未提供资料修改能力。',
       privacy:
         '仅在结对授权范围读取孩子档案。分享卡默认匿名，陪伴记录仅提交文字，不进入公开分享。正式发布前需接入完整隐私协议和未成年人授权流程。',
       help: '从我的结对进入档案，查看建议，再记录陪伴。反馈渠道待组织提供。',

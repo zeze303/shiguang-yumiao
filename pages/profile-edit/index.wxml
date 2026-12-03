@@ -1,0 +1,32 @@
+<view class="page with-action">
+  <skeleton wx:if="{{status === 'loading'}}" type="detail" rows="1" />
+  <state-view wx:if="{{status !== 'loading'}}" status="{{status}}" message="{{error}}" actionText="重试" bind:retry="load" bind:action="load" />
+  <view wx:if="{{status === 'ready'}}" class="card profile-form">
+    <view class="section-title">编辑资料</view>
+    <view class="subtitle">让陪伴从一个熟悉的称呼开始。</view>
+    <view class="field">
+      <view class="row between field-heading">
+        <label class="label" for="profile-name">称呼</label>
+        <text class="metadata">{{nameCount}}/20</text>
+      </view>
+      <input id="profile-name" class="input {{nameError ? 'input-error' : ''}}" value="{{name}}" maxlength="20" placeholder="请输入称呼" data-field="name" bindinput="input" disabled="{{saving}}" />
+      <view wx:if="{{nameError}}" class="field-error">{{nameError}}</view>
+    </view>
+    <view class="field org-field">
+      <view class="row between field-heading">
+        <label class="label" for="profile-org">所属组织</label>
+        <text class="metadata">{{orgCount}}/30</text>
+      </view>
+      <input id="profile-org" class="input {{orgError ? 'input-error' : ''}}" value="{{org}}" maxlength="30" placeholder="选填，可留空" data-field="org" bindinput="input" disabled="{{saving}}" />
+      <view wx:if="{{orgError}}" class="field-error">{{orgError}}</view>
+      <view class="row between org-help">
+        <text class="field-hint">清空后，「我的」页不再显示组织。</text>
+        <button wx:if="{{org}}" class="text-btn" bindtap="clearOrg" disabled="{{saving}}">清空</button>
+      </view>
+    </view>
+    <view wx:if="{{saveError}}" class="field-error" role="alert">{{saveError}}</view>
+  </view>
+  <view wx:if="{{status === 'ready'}}" class="bottom-action">
+    <button class="btn full" bindtap="save" disabled="{{saving}}" loading="{{saving}}">{{saving ? '保存中' : '保存'}}</button>
+  </view>
+</view>

@@ -8,7 +8,7 @@ function createApp() {
   require('./services/aiUsage').assertConfiguration();
   const app = express();
   app.disable('x-powered-by');
-  app.use(cors({ methods: ['GET', 'POST', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'] }));
+  app.use(cors({ methods: ['GET', 'POST', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'] }));
   app.use(compression());
   app.use(express.json({ limit: '64kb' }));
   app.use('/assets', express.static(require('node:path').join(__dirname, 'public', 'assets')));

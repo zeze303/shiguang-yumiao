@@ -45,7 +45,7 @@ JSON 顶层数组：app_volunteers、app_sessions、app_relations、app_companio
 
 响应统一为 `{ success, data, message? }`，错误 data=null。除 login 外请求均传 `Authorization: Bearer <token>`。token 为随机 32 字节的十六进制字符串，会话有效期 7 天；每次请求重新加载角色和账号状态。logout 删除当前会话，旧 token 立即失效，其他会话不受影响。
 
-guest 静默登录默认角色，只能访问公开聚合统计、redeem、登录和注销；学生、记录、陪伴日志、AI、诗及管理接口均 403 并提示“当前为游客身份，请先完成认证”。volunteer 只可访问当前结对孩子；解除结对后所有孩子数据读写、AI 请求均失去权限。陪伴记录 GET 进一步限制为自己的记录。poems 返回当前结对孩子的诗，允许同孩子的协作展示。admin 不受结对范围限制。所有 admin 接口统一 requireAppRole('admin')。
+guest 静默登录默认角色，可访问公开聚合统计、redeem、登录、注销及本人资料编辑；学生、记录、陪伴日志、AI、诗及管理接口均 403 并提示“当前为游客身份，请先完成认证”。volunteer 只可访问当前结对孩子；解除结对后所有孩子数据读写、AI 请求均失去权限。陪伴记录 GET 进一步限制为自己的记录。poems 返回当前结对孩子的诗，允许同孩子的协作展示。admin 不受结对范围限制。所有 admin 接口统一 requireAppRole('admin')。
 
 401：未认证/过期；403：禁用/无权限；404：数据不存在；409：重复结对；422：审核拒绝或写诗素材不足；502：模型异常；503：凭据未配置或审核服务异常。
 
@@ -56,6 +56,7 @@ guest 静默登录默认角色，只能访问公开聚合统计、redeem、登�
 | 方法 | 路由 | 请求/用途 |
 | --- | --- | --- |
 | POST | /login | `{ code }`，返回 token、role、profile（id/name/avatar） |
+| PATCH | /profile | `{ name?, org? }`，至少一项；编辑当前登录账号，返回 id/name/avatar/org/role |
 | POST | /logout | 删除当前会话，返回 data=null |
 | GET | /public/overview | 无需登录；只返回孩子/学校/记录数量，不返回任何孩子明细 |
 | POST | /redeem | 需登录，`{ code }`；一次性邀请码原子升级为 volunteer/admin。同级或降级兑换拒绝且不消费。 |
@@ -85,6 +86,18 @@ guest 静默登录默认角色，只能访问公开聚合统计、redeem、登�
 邀请码由 app_invite_codes 保存：id、唯一 code、target_role（volunteer/admin）、created_by、used_by（可空）、used_at、expires_at（可空）、status（active/used/revoked）、created_at。兑换时账号和邀请码均加行锁，角色升级与 used 状态在同一事务提交；数据库已有账号角色不会因迁移被重置。管理员列表返回码及使用者信息，创建者始终由已认证 admin 确定。
 
 公开发布选择仅发布业务规模统计：studentCount、schoolCount、recordCount。彻底移除均分、等级分布、评分人数及依评分状态变化的抑制标志，评分或等级变化不会影响公开响应；规模数量仍可变动，但不携带成长评分信息。原 PUBLIC_OVERVIEW_MIN_SAMPLES 配置已移除。
+
+## 本人资料编辑
+
+`PATCH /api/app/profile` 需要 `Authorization: Bearer <token>`，仅接受 JSON 对象中的 name/org，至少一项。name 去掉首尾空格后为1到20个 Unicode 码点；原始输入不允许换行（含 CR/LF/Unicode 行分隔符）和尖括号，避免 HTML 标签。org 为0到30个 Unicode 码点，按原值保存，空字符串表示清空。未传字段保持不变。
+
+成功为200：`{ success: true, data: { id, name, avatar, org, role } }`。沿用登录 profile 的 id/name/avatar 并补充 org/role，不返回 openid、手机号等数据库内部字段，不改变既有登录响应。更新目标仅取会话账号；body 包含 role/id/openid 或其他额外字段一律400，整次更新不写入。guest/volunteer/admin 均可编辑本人资料，不允许借此修改角色。
+
+错误沿用 `{ success: false, data: null, message }`：400 参数错误；401 未登录、会话无效/过期或账号不存在；403 账号禁用/角色异常；404 鉴权后更新时账号已不存在；413 超过64KB请求体；500 存储或服务内部异常。未新增业务 code 字段，以 HTTP 状态码和 message 表达错误。
+
+`findOrCreateVolunteer` 仅在新建账号时将 org 写为“拾光育苗项目组”，不回填已有空组织，不覆盖用户主动清空的值。`updateVolunteerProfile(id, patch)` 在 JSON 与 Supabase 模式均只更新 name/org，不写入角色或身份字段。无需数据库迁移。CORS 已允许 PATCH。
+
+验证：`node --test tests/profile.test.js` 覆盖改名/去空格、改组织、清空、同时更新、长度边界、空名/类型/换行/标签、额外字段与越权输入、401、默认组织及清空后重新登录、数据库字段白名单和 PATCH 预检；`npm test` 全量回归，`npm run check` 检查语法和禁用字符。测试使用隔离 JSON 存储，不调用真实 Supabase；远程存储仍需部署环境联调。
 
 ## 四维与脱敏
 

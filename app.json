@@ -5,6 +5,7 @@
     "pages/poems/index",
     "pages/logs/index",
     "pages/profile/index",
+    "pages/profile-edit/index",
     "pages/overview/index",
     "pages/students/index",
     "pages/volunteers/index",

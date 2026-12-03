@@ -54,6 +54,24 @@ router.post('/logout', async (req, res) => {
   return ok(res, null);
 });
 
+router.patch('/profile', async (req, res) => {
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !Object.keys(body).length || Object.keys(body).some(field => !['name', 'org'].includes(field))) return fail(res, 400, '仅允许修改 name 和 org，且至少提供一项');
+  const patch = {};
+  if (Object.hasOwn(body, 'name')) {
+    if (typeof body.name !== 'string' || /[\r\n\u2028\u2029<>]/u.test(body.name)) return fail(res, 400, 'name 不允许换行或 HTML 标签');
+    patch.name = body.name.trim();
+    if (!patch.name || Array.from(patch.name).length > 20) return fail(res, 400, 'name 须为1到20字符');
+  }
+  if (Object.hasOwn(body, 'org')) {
+    if (typeof body.org !== 'string' || Array.from(body.org).length > 30) return fail(res, 400, 'org 须为0到30字符');
+    patch.org = body.org;
+  }
+  const volunteer = await db.updateVolunteerProfile(req.volunteer.id, patch);
+  if (!volunteer) return fail(res, 404, '账号不存在');
+  return ok(res, { id: volunteer.id, name: volunteer.name, avatar: volunteer.avatar || '', org: volunteer.org || '', role: volunteer.role });
+});
+
 // Guest accounts retain login/logout and redemption; all child/business routes require certification.
 router.use((req, res, next) => {
   if (req.volunteer.role === 'guest') return fail(res, 403, '当前为游客身份，请先完成认证');
