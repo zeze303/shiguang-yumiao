@@ -28,7 +28,7 @@
       class="subtitle"
     >基于四维观察和近期陪伴记录整理</view>
     <view
-      class="card section"
+      class="card card-hero section"
     >
       <view
         class="section-head"
@@ -43,7 +43,7 @@
       </view>
       <view
         class="quote serif"
-      >“{{suggestion.openers[0]}}”</view>
+      >{{suggestion.openers[0]}}</view>
     </view>
     <view
       class="card section"
@@ -57,7 +57,7 @@
         class="activity"
       >
         <view
-          class="step-num"
+          class="step-num number-large serif"
         >{{index+1}}</view>
         <view
           class="grow"
@@ -65,11 +65,12 @@
       </view>
     </view>
     <view
-      class="card section"
+      class="caution section"
     >
-      <view
-        class="section-title"
-      >陪伴时请留意</view>
+      <view class="row caution-head">
+        <image class="icon" src="/assets/icons/alert-active.svg" />
+        <view class="section-title">陪伴时请留意</view>
+      </view>
       <view
         wx:for="{{suggestion.cautions}}"
         wx:key="*this"

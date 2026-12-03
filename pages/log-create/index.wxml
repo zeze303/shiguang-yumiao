@@ -72,6 +72,7 @@
         disabled="{{busy}}"
         bindinput="input"
         placeholder="可以记录一起做的事、孩子的表达，以及下次想继续的事。"
+        placeholder-class="content-placeholder"
       />
       <view
         class="row between field-hint"

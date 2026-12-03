@@ -9,7 +9,7 @@
   >为获得组织授权的成员分配服务身份。</view>
   <view
     wx:if="{{role==='admin'}}"
-    class="card section"
+    class="card card-hero section"
   >
     <view
       class="field"
@@ -133,7 +133,7 @@
     <view
       wx:for="{{visibleItems}}"
       wx:key="id"
-      class="card"
+      class="card card-flat invite-card state-{{item.state}}"
     >
       <view
         class="row between"
@@ -142,7 +142,7 @@
           class="person-title"
         >{{item.roleText}}</view>
         <view
-          class="tag {{item.state==='active'?'good':''}}"
+          class="tag invite-state state-{{item.state}}"
         >{{item.stateText}}</view>
       </view>
       <view

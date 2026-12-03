@@ -1,3 +1,15 @@
+.content-placeholder {
+  color: var(--text-primary);
+  opacity: .32;
+}
+
+.bottom-action .btn {
+  height: 88rpx;
+  min-height: 88rpx;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .content {
   height: 348rpx;
   min-height: 348rpx;

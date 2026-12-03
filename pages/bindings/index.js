@@ -5,9 +5,13 @@ const KEY = 'bindings:students';
 const TTL = 60000;
 
 Page({
-  data: { status: 'loading', error: '', items: [], filtered: [], filter: 'all', urgentCount: 0 },
+  data: {
+    status: 'loading', error: '', items: [], filtered: [], visibleItems: [],
+    expanded: false, filter: 'all', urgentCount: 0
+  },
   lastLoadAt: 0,
   async onShow() {
+    this.apply();
     if (!(await ui.guard(this, ['volunteer', 'admin']))) return;
     const cached = cache.get(KEY);
     if (cached) this.applyItems(cached);
@@ -47,8 +51,14 @@ Page({
     this.apply();
   },
   apply() {
+    const filtered = this.data.items.filter((s) => this.data.filter !== 'urgent' || s.urgent);
+    this.setData({ filtered, expanded: false, visibleItems: filtered.slice(0, 8) });
+  },
+  toggleExpanded() {
+    const expanded = !this.data.expanded;
     this.setData({
-      filtered: this.data.items.filter((s) => this.data.filter !== 'urgent' || s.urgent)
+      expanded,
+      visibleItems: expanded ? this.data.filtered : this.data.filtered.slice(0, 8)
     });
   },
   filter(e) {

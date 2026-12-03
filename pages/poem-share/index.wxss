@@ -1,9 +1,24 @@
 .share-paper {
-  border-radius: 32rpx;
+  position: relative;
+  border-radius: var(--radius-hero);
   overflow: hidden;
   background: var(--surface-paper);
   box-shadow: 0 16rpx 48rpx rgba(44,24,16,.09);
 }
+
+.share-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .04;
+  background-image: radial-gradient(circle, var(--ink-strong) .6px, transparent .9px), radial-gradient(circle, var(--ink-strong) .5px, transparent .8px);
+  background-size: 5px 7px, 7px 11px;
+  background-position: 0 0, 3px 4px;
+}
+
+.share-cover-wrap { position: relative; }
+.share-cover-wrap::after { content: ''; position: absolute; inset: 0; background: rgba(184,134,46,.08); pointer-events: none; }
 
 .share-cover {
   height: 308rpx;
@@ -20,7 +35,8 @@
 }
 
 .share-bottom {
-  padding: 32rpx 48rpx;
+  padding: 32rpx 160rpx 48rpx 48rpx;
+  min-height: 184rpx;
   border-top: 2rpx solid var(--accent-gold-light);
 }
 
@@ -29,6 +45,9 @@
 }
 
 .stamp {
+  position: absolute;
+  right: 40rpx;
+  bottom: 40rpx;
   flex: none;
   width: 88rpx;
   height: 88rpx;

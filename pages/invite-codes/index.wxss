@@ -1,4 +1,7 @@
 .code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   font-size: 30rpx;
   line-height: 48rpx;
   letter-spacing: 2rpx;
@@ -6,6 +9,16 @@
   margin: 24rpx 0;
   color: var(--brand-deep);
 }
+
+.invite-card { position: relative; padding-top: 72rpx; overflow: hidden; }
+.invite-state { position: absolute; top: 0; right: 0; border-radius: 0 0 0 var(--radius-tag); padding: 8rpx 20rpx; }
+.invite-state.state-active { background: var(--tint-green); color: var(--dimension-behavior); }
+.invite-state.state-used { background: var(--border-subtle); color: var(--text-secondary); }
+.invite-state.state-expired { background: var(--tint-gold); color: var(--gold-strong); }
+.invite-state.state-revoked { background: var(--tint-red); color: var(--brand-deep); }
+.invite-card.state-active { border-left: 6rpx solid var(--dimension-behavior); }
+.invite-card.state-expired { border-left: 6rpx solid var(--gold-strong); }
+.invite-card.state-revoked { border-left: 6rpx solid var(--brand-deep); }
 
 .result {
   border: 2rpx solid var(--accent-gold-light);

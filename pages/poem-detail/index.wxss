@@ -1,3 +1,8 @@
-.signature {
-  white-space: pre-line;
-}
+.signature { white-space: pre-line; }
+.poem-reading { padding: 64rpx; }
+.poem-title { font-size: 56rpx; line-height: 84rpx; }
+.verse { font: 34rpx/70rpx 'Songti SC',SimSun,serif; letter-spacing: 1.5rpx; }
+.poem-reading .row { flex-wrap: wrap; gap: 16rpx; }
+.reading-cover-wrap { position: relative; }
+.reading-cover { height: 370rpx; }
+.reading-cover-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(184,134,46,.08), rgba(184,134,46,.24)); pointer-events: none; }

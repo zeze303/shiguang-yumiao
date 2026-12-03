@@ -28,7 +28,7 @@ module.exports = async function checkUiDetails() {
   assert(rule('app.wxss','.btn.compact').includes('min-height: 72rpx'));
   assert(rule('app.wxss','.btn.compact').includes('padding: 12rpx 28rpx'));
   assert(rule('pages/poems/index.wxss','.generate').includes('margin: 32rpx 0 32rpx'));
-  assert(rule('pages/poems/index.wxss','.poem-cover').includes('height: 220rpx'));
+  assert(rule('pages/poems/index.wxss','.poem-cover').includes('height: 140rpx'));
   assert(read('pages/poems/index.wxml').includes('cover-brand'));
   for(const page of ['guest','bindings','overview','poem-generate','profile']) assert(!read('pages/'+page+'/index.wxml').includes(' / '));
   assert(read('pages/invite-codes/index.wxml').includes('1 至 365'));
@@ -62,5 +62,34 @@ module.exports = async function checkUiDetails() {
       texts.forEach(t=>{assert(t.x>=0&&t.x<=canvasWidth);assert(t.y>=0&&t.y<=height);});
     }
   } finally {Object.assign(wx,saved);}
-  console.log('PASS: 20项UI细节断言、320/375/390/430宽Canvas雷达标签位置；不代替真机视觉验收');
+  const visualRules = [
+    ['advice', '.quote', ['font-size: 40rpx', 'color: var(--brand-deep)']],
+    ['advice', '.step-num', ['font-size: 40rpx']],
+    ['advice', '.caution', ['background: var(--tint-red)']],
+    ['log-create', '.content-placeholder', ['opacity: .32']],
+    ['log-create', '.choice.active', ['border-color: var(--brand-primary)', 'background: var(--tint-red)']],
+    ['log-create', '.bottom-action .btn', ['height: 88rpx']],
+    ['logs', '.log-card', ['display: flex']],
+    ['poems', '.generate', ['background-color: var(--brand-deep)']],
+    ['poem-generate', '.bottom-action .btn', ['height: 88rpx']],
+    ['poem-detail', '.poem-reading', ['padding: 64rpx']],
+    ['poem-detail', '.verse', ['34rpx/70rpx', 'letter-spacing: 1.5rpx']],
+    ['poem-detail', '.reading-cover', ['height: 370rpx']],
+    ['poem-share', '.share-paper::after', ['opacity: .04', 'pointer-events: none']],
+    ['poem-share', '.stamp', ['position: absolute', 'width: 88rpx', 'height: 88rpx', 'right: 40rpx', 'bottom: 40rpx']],
+    ['invite-codes', '.code', ['font-weight: 600', 'font-size: 30rpx', 'font-variant-numeric: tabular-nums', 'monospace']],
+    ['redeem', '.code-input', ['height: 96rpx']],
+    ['redeem', '.code-input:focus', ['border-color: var(--brand-primary)', 'background: var(--tint-red)']],
+    ['redeem', '.field-error', ['margin-top: 12rpx']]
+  ];
+  for (const [page, selector, declarations] of visualRules) {
+    const css = rule('pages/' + page + '/index.wxss', selector);
+    for (const declaration of declarations) assert(css.includes(declaration), page + ' ' + selector + ': ' + declaration);
+  }
+  assert(read('pages/advice/index.wxml').includes('alert-active.svg'));
+  assert(read('pages/logs/index.wxml').includes('写一条记录'));
+  assert(read('pages/logs/index.wxml').includes('record-date'));
+  assert(read('pages/poem-generate/index.wxml').includes('basis-table'));
+  for (const state of ['active','used','expired','revoked']) assert(read('pages/invite-codes/index.wxss').includes('.invite-state.state-' + state));
+  console.log('PASS: 九页视觉升级规格、原有UI细节、320/375/390/430宽Canvas雷达标签位置；不代替真机视觉验收');
 };

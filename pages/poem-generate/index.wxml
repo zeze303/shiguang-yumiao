@@ -23,8 +23,9 @@
   <block
     wx:if="{{status==='ready'}}"
   >
+    <view class="card card-hero generation-paper section">
     <view
-      class="field section"
+      class="field"
     >
       <view
         class="label"
@@ -67,20 +68,26 @@
     />
     <view
       wx:if="{{basis}}"
-      class="card"
+      class="basis-section"
     >
       <view
         class="section-title"
       >本次诗歌的依据</view>
       <view
         class="basis small"
-      >{{children[childIndex].name}} · {{basis.period}}
-心理 {{basis.psychology}} · 美育 {{basis.aesthetic}} · 财商 {{basis.finance}} · 行为 {{basis.behavior}}</view>
+      >{{children[childIndex].name}} · {{basis.period}}</view>
+      <view class="basis-table">
+        <view class="basis-row"><text>心理</text><text class="basis-value">{{basis.psychology}}</text></view>
+        <view class="basis-row"><text>美育</text><text class="basis-value">{{basis.aesthetic}}</text></view>
+        <view class="basis-row"><text>财商</text><text class="basis-value">{{basis.finance}}</text></view>
+        <view class="basis-row"><text>行为</text><text class="basis-value">{{basis.behavior}}</text></view>
+      </view>
     </view>
     <view
       wx:else
       class="notice"
     >还需要一点成长的线索，请联系管理者补齐观察。</view>
+    </view>
     <view
       class="notice"
     >生成的诗歌会保存到成长诗列表，可在阅读后预览匿名分享卡。封面缺失不影响诗文阅读。</view>

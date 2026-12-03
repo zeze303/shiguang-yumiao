@@ -107,11 +107,24 @@
     wx:if="{{status === 'ready'}}"
   >
     <child-card
-      wx:for="{{filtered}}"
+      wx:for="{{visibleItems}}"
       wx:key="id"
       student="{{item}}"
       bind:open="open"
     />
+    <button
+      wx:if="{{filtered.length > 8}}"
+      class="expand-toggle"
+      bindtap="toggleExpanded"
+      aria-expanded="{{expanded}}"
+    >
+      <text>{{expanded ? '收起' : '展开全部（' + (filtered.length - 8) + '）'}}</text>
+      <image
+        class="expand-arrow {{expanded ? 'is-expanded' : ''}}"
+        src="/pages/bindings/chevron-down.svg"
+        aria-hidden="true"
+      />
+    </button>
     <state-view
       wx:if="{{!filtered.length}}"
       status="empty"
@@ -122,6 +135,6 @@
     />
     <view
       class="version"
-    >已展示全部结对孩子 · 数据仅在授权范围内可见</view>
+    >{{visibleItems.length < filtered.length ? '已展示前 8 位孩子' : '已展示全部筛选结果'}} · 数据仅在授权范围内可见</view>
   </block>
 </view>

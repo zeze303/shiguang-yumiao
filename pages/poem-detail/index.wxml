@@ -19,14 +19,17 @@
     wx:if="{{status==='ready'}}"
   >
     <view
-      class="card poem-paper"
+      class="card card-hero poem-paper"
     >
+      <view class="reading-cover-wrap">
       <image
         class="poem-cover reading-cover"
         src="{{poem.cover_url || '/assets/landscape.svg'}}"
         mode="aspectFill"
         binderror="coverError"
       />
+      </view>
+      <view class="gold-rule" />
       <view
         class="poem-reading"
       >

@@ -1,3 +1,12 @@
+.title { font-size: 48rpx; line-height: 68rpx; }
+.subtitle { font-size: 26rpx; line-height: 44rpx; }
 .code-input {
+  height: 96rpx;
+  min-height: 96rpx;
   letter-spacing: 2rpx;
 }
+.code-input:focus {
+  border-color: var(--brand-primary);
+  background: var(--tint-red);
+}
+.field-error { margin-top: 12rpx; line-height: 40rpx; }

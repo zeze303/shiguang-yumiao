@@ -17,14 +17,9 @@
         class="small"
       >每一次认真倾听，都有回响。</view>
     </view>
-    <button
-      class="btn compact"
-      bindtap="add"
-    ><image
-        class="icon"
-        src="/assets/icons/plus-white.svg"
-      />新增</button>
+
   </view>
+  <button class="btn full write-record" bindtap="add"><image class="icon" src="/assets/icons/plus-white.svg" />写一条记录</button>
   <button
     class="student-filter"
     bindtap="toggleFilter"
@@ -70,11 +65,13 @@
     <button
       wx:for="{{filtered}}"
       wx:key="id"
-      class="card log-card"
+      class="card card-flat log-card"
       data-id="{{item.id}}"
       data-student="{{item.student_id}}"
       bindtap="open"
     >
+      <view class="record-date"><text>{{item.date}}</text></view>
+      <view class="grow record-main">
       <view
         class="row between"
       >
@@ -91,11 +88,12 @@
       <view
         class="card-footer"
       >
-        <text>{{item.date}} · {{item.volunteer_name || '记录人'}}</text>
+        <text>{{item.volunteer_name || '记录人'}}</text>
         <image
           class="icon small-icon"
           src="/assets/icons/arrow.svg"
         />
+      </view>
       </view>
     </button>
     <state-view

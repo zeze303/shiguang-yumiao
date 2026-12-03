@@ -47,14 +47,11 @@
         bindinput="input"
         disabled="{{busy}}"
       />
+      <view wx:if="{{error}}" class="field-error">{{error}}</view>
       <view
         class="field-hint"
       >保留组织提供的连字符，前后空格会自动去除。</view>
     </view>
-    <view
-      wx:if="{{error}}"
-      class="error-inline"
-    >{{error}}</view>
     <button
       class="btn full"
       disabled="{{busy}}"

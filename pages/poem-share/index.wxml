@@ -30,11 +30,14 @@
     <view
       class="share-paper"
     >
+      <view class="share-cover-wrap">
       <image
         class="poem-cover share-cover"
         src="/assets/landscape.svg"
         mode="aspectFill"
       />
+      </view>
+      <view class="gold-rule" />
       <view
         class="poem-reading"
       >

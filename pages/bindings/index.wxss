@@ -57,3 +57,27 @@
 .seal {
   white-space: pre-line;
 }
+
+.expand-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  width: 100%;
+  min-height: 88rpx;
+  margin: 16rpx 0;
+  padding: 24rpx 0;
+  background: transparent;
+  color: var(--brand-primary);
+  font-size: 28rpx;
+  line-height: 40rpx;
+}
+
+.expand-arrow {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.expand-arrow.is-expanded {
+  transform: rotate(180deg);
+}

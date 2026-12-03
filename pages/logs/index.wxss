@@ -1,9 +1,30 @@
 .log-card {
   width: 100%;
-  display: block;
+  display: flex;
+  align-items: stretch;
+  gap: 24rpx;
+  padding: 32rpx 24rpx;
   text-align: left;
   margin-bottom: 24rpx;
 }
+
+.write-record { margin-bottom: 32rpx; }
+
+.record-date {
+  flex: none;
+  width: 72rpx;
+  padding-right: 24rpx;
+  border-right: 2rpx solid var(--border-default);
+  color: var(--brand-deep);
+  font-size: 24rpx;
+  line-height: 36rpx;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  justify-content: center;
+}
+
+.record-date text { writing-mode: vertical-rl; letter-spacing: 2rpx; }
+.record-main .row { flex-wrap: wrap; gap: 12rpx; }
 
 .record-title {
   font-size: 30rpx;

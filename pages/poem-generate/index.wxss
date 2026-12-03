@@ -1,4 +1,6 @@
-.basis {
-  white-space: pre-line;
-  margin-top: 24rpx;
-}
+.basis { margin: 16rpx 0 24rpx; }
+.basis-section { border-top: 2rpx solid var(--border-default); padding-top: 32rpx; }
+.basis-table { border-top: 2rpx solid var(--border-default); }
+.basis-row { display: flex; justify-content: space-between; gap: 24rpx; padding: 16rpx 0; border-bottom: 2rpx solid var(--border-subtle); font-size: 26rpx; color: var(--text-secondary); }
+.basis-value { color: var(--ink-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bottom-action .btn { height: 88rpx; min-height: 88rpx; padding-top: 0; padding-bottom: 0; }
