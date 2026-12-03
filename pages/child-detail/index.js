@@ -74,7 +74,7 @@ Page({
       this.lastLoadAt = Date.now();
       this.setData({ student, status: 'ready', error: '' });
       charts.draw(this);
-      await Promise.all([this.loadRecords(), this.loadLogs(), this.loadPoems(), this.loadAdvice(), this.loadTrend(), this.loadPlans()]);
+      await Promise.all([this.loadRecords(), this.loadLogs(), this.loadPoems(), this.loadAdvice(), this.loadTrend(force), this.loadPlans()]);
       this.saveCache();
     } catch (e) {
       if (ui.authError(this, e)) return;
@@ -191,9 +191,9 @@ Page({
     this.setData({ risk: risks.find(risk => risk.level === 'critical') ||
       risks.find(risk => risk.level === 'attention') || null });
   },
-  async loadTrend() {
+  async loadTrend(force) {
     if (!this.id || this.trendBusy) return;
-    const key = 'trend:' + this.id, cached = cache.get(key);
+    const key = 'trend:' + this.id, cached = force ? null : cache.get(key);
     if (cached) {
       this.setData({ trend: cached, trendStatus: 'ready', trendError: '' });
       this.updateRisk();
