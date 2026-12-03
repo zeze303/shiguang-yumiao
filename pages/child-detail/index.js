@@ -14,6 +14,17 @@ Page({
     poems: [],
     dimension: 0,
     advice: null,
+    trend: null,
+    trendStatus: 'loading',
+    trendError: '',
+    risk: null,
+    plan: null,
+    planStatus: 'loading',
+    planError: '',
+    planBusy: false,
+    planDone: 0,
+    planTotal: 0,
+    planProgress: 0,
     aiBusy: false,
     aiError: '',
     recordsError: '',
@@ -63,7 +74,7 @@ Page({
       this.lastLoadAt = Date.now();
       this.setData({ student, status: 'ready', error: '' });
       charts.draw(this);
-      await Promise.all([this.loadRecords(), this.loadLogs(), this.loadPoems(), this.loadAdvice()]);
+      await Promise.all([this.loadRecords(), this.loadLogs(), this.loadPoems(), this.loadAdvice(), this.loadTrend(), this.loadPlans()]);
       this.saveCache();
     } catch (e) {
       if (ui.authError(this, e)) return;
@@ -98,7 +109,7 @@ Page({
     charts.draw(this);
   },
   refreshSections() {
-    Promise.all([this.loadRecords(), this.loadLogs(), this.loadPoems()]).then(() => this.saveCache());
+    Promise.all([this.loadRecords(), this.loadLogs(), this.loadPoems(), this.loadTrend(), this.loadPlans()]).then(() => this.saveCache());
   },
   saveCache() {
     const key = this.cacheKey();
@@ -141,6 +152,7 @@ Page({
         excerpt: l.content.slice(0, 60)
       }));
       this.setData({ logs, logsError: '' });
+      this.updateRisk();
     } catch (e) {
       if (ui.authError(this, e)) return;
       this.setData({ logsError: ui.errorMessage(e) });
@@ -165,11 +177,87 @@ Page({
       this.suggestOperation = null;
       idempotency.clear(this, 'suggestOperation');
       this.setData({ advice, aiError: '' });
+      this.updateRisk();
     } catch (e) {
       if (ui.authError(this, e)) return;
       this.setData({ aiError: ui.errorMessage(e) });
     } finally {
       this.setData({ aiBusy: false });
+    }
+  },
+  updateRisk() {
+    const risks = [this.data.trend && this.data.trend.risk, this.data.advice && this.data.advice.risk,
+      ...this.data.logs.map(log => log.risk)].filter(Boolean);
+    this.setData({ risk: risks.find(risk => risk.level === 'critical') ||
+      risks.find(risk => risk.level === 'attention') || null });
+  },
+  async loadTrend() {
+    if (!this.id || this.trendBusy) return;
+    const key = 'trend:' + this.id, cached = cache.get(key);
+    if (cached) {
+      this.setData({ trend: cached, trendStatus: 'ready', trendError: '' });
+      this.updateRisk();
+      return;
+    }
+    this.trendBusy = true;
+    this.setData({ trendStatus: 'loading', trendError: '', trend: null });
+    try {
+      const trend = await api.trend(this.id,
+        idempotency.operation(this, 'trendOperation', { studentId: this.id }));
+      idempotency.clear(this, 'trendOperation');
+      if (this.unloaded) return;
+      cache.set(key, trend, TTL);
+      this.setData({ trend, trendStatus: 'ready' });
+      this.updateRisk();
+    } catch (e) {
+      if (ui.authError(this, e) || this.unloaded) return;
+      const empty = e.status === 422 && e.code === 'NO_TREND_DATA';
+      if (empty) idempotency.clear(this, 'trendOperation');
+      this.setData({ trend: null, trendStatus: empty ? 'empty' : 'error',
+        trendError: empty ? '需要至少两期观察记录' : ui.errorMessage(e) });
+      this.updateRisk();
+    } finally {
+      this.trendBusy = false;
+    }
+  },
+  applyPlan(plan) {
+    const items = plan && Array.isArray(plan.items) ? plan.items : [];
+    const done = items.filter(item => item.done).length;
+    this.setData({ plan: items.length ? plan : null, planStatus: items.length ? 'ready' : 'empty',
+      planDone: done, planTotal: items.length, planProgress: items.length ? Math.round(done / items.length * 100) : 0 });
+  },
+  async loadPlans() {
+    if (!this.id || this.plansLoading || this.data.planBusy) return;
+    this.plansLoading = true;
+    this.setData({ planStatus: 'loading', planError: '' });
+    try {
+      const plans = await api.plans(this.id);
+      if (!this.unloaded) this.applyPlan(plans[0] || null);
+    } catch (e) {
+      if (ui.authError(this, e) || this.unloaded) return;
+      this.setData({ planStatus: 'error', planError: ui.errorMessage(e) });
+    } finally {
+      this.plansLoading = false;
+    }
+  },
+  async togglePlan(e) {
+    if (!this.data.plan || this.data.planBusy || this.plansLoading) return;
+    const previous = this.data.plan, selected = e.detail.value;
+    const items = previous.items.map(item => ({ ...item, done: selected.includes(String(item.id)) }));
+    const changes = items.filter((item, index) => item.done !== previous.items[index].done)
+      .map(item => ({ id: item.id, done: item.done }));
+    if (!changes.length) return;
+    this.applyPlan({ ...previous, items });
+    this.setData({ planBusy: true, planError: '' });
+    try {
+      const plan = await api.updatePlan(previous.id, changes);
+      if (!this.unloaded) this.applyPlan(plan);
+    } catch (e) {
+      if (ui.authError(this, e) || this.unloaded) return;
+      this.applyPlan(previous);
+      this.setData({ planError: ui.errorMessage(e) + '，勾选已回滚，请重试。' });
+    } finally {
+      if (!this.unloaded) this.setData({ planBusy: false });
     }
   },
   values(records, dimension) {

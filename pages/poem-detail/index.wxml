@@ -52,6 +52,7 @@
 诗文由 AI 生成，{{poem.cover_url?'封面由接口提供':'封面为本地品牌插画'}}。</view>
       </view>
     </view>
+    <ai-sources sources="{{poem.sources}}" />
     <view
       class="notice"
     >

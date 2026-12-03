@@ -70,6 +70,7 @@
         </view>
       </view>
     </view>
+    <risk-card risk="{{risk}}" />
     <view
       wx:if="{{student.urgent}}"
       class="notice alert"
@@ -178,6 +179,22 @@
         class="notice"
       >暂无历史观察，不从当前分数推导趋势。</view>
     </view>
+    <view class="card section">
+      <view class="section-title">本期变化解读</view>
+      <skeleton wx:if="{{trendStatus==='loading'}}" type="list" rows="2" />
+      <block wx:elif="{{trendStatus==='ready'}}">
+        <view class="body-copy">{{trend.summary}}</view>
+        <view wx:if="{{trend.highlights.length}}" class="person-title">积极变化</view>
+        <view wx:for="{{trend.highlights}}" wx:key="index" class="body-copy">{{item}}</view>
+        <view wx:if="{{trend.concerns.length}}" class="person-title">需要留意</view>
+        <view wx:for="{{trend.concerns}}" wx:key="index" class="body-copy">{{item}}</view>
+        <view wx:if="{{trend.suggestions.length}}" class="notice">建议：{{trend.suggestions[0]}}</view>
+        <ai-sources sources="{{trend.sources}}" />
+      </block>
+      <view wx:elif="{{trendStatus==='empty'}}" class="notice">{{trendError}}</view>
+      <view wx:else class="error-inline">{{trendError}}<button class="text-btn" bindtap="loadTrend">重试解读</button></view>
+      <view class="small">AI 解读仅供参考，非专业诊断</view>
+    </view>
     <view
       class="card section"
     >
@@ -220,6 +237,29 @@
           class="icon small-icon"
           src="/assets/icons/arrow.svg"
         /></button>
+    </view>
+    <view class="card section">
+      <view class="section-head">
+        <view class="section-title">本次陪伴计划</view>
+        <text wx:if="{{planStatus==='ready'}}" class="small">{{planDone}}/{{planTotal}}</text>
+      </view>
+      <skeleton wx:if="{{planStatus==='loading'}}" type="list" rows="2" />
+      <block wx:elif="{{planStatus==='ready'}}">
+        <progress percent="{{planProgress}}" activeColor="#2d7d46" backgroundColor="#e8e1d9" stroke-width="4" aria-label="已完成{{planDone}}项，共{{planTotal}}项" />
+        <checkbox-group bindchange="togglePlan">
+          <label wx:for="{{plan.items}}" wx:key="id" class="plan-item">
+            <checkbox value="{{item.id}}" checked="{{item.done}}" disabled="{{planBusy}}" color="#2d7d46" />
+            <view class="grow">
+              <view class="{{item.done?'plan-complete':''}}">{{item.text}}</view>
+              <view wx:if="{{item.goal}}" class="small">{{item.goal}}</view>
+              <view wx:if="{{item.minutes}}" class="small">约 {{item.minutes}} 分钟</view>
+            </view>
+          </label>
+        </checkbox-group>
+        <view wx:if="{{planBusy}}" class="small">正在保存进度</view>
+      </block>
+      <view wx:elif="{{planStatus==='empty'}}" class="notice">还没有陪伴计划，可从陪伴建议中加入。<button class="text-btn" bindtap="advice">查看陪伴建议</button></view>
+      <view wx:if="{{planError}}" class="error-inline">{{planError}}<button wx:if="{{planStatus==='error'}}" class="text-btn" bindtap="loadPlans">重试计划</button></view>
     </view>
     <view
       wx:if="{{poemsError}}"

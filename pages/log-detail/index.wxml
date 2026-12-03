@@ -18,6 +18,7 @@
   <block
     wx:if="{{status==='ready'}}"
   >
+    <risk-card risk="{{item.risk}}" />
     <view
       class="card"
     >

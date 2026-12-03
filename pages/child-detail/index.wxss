@@ -73,6 +73,17 @@
   border: 4rpx solid var(--surface-paper);
 }
 
+.plan-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 24rpx 0;
+  line-height: 1.8;
+  border-bottom: 2rpx solid var(--border-default);
+}
+
+.plan-complete { text-decoration: line-through; color: var(--text-secondary); }
+
 .with-action {
   padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
 }

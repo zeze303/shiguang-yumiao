@@ -105,6 +105,8 @@ Page({
       getApp().globalData.revision++;
       cache.invalidate('logs:list');
       cache.invalidate('child:' + this.data.children[this.data.childIndex].id);
+      cache.invalidate('trend:' + studentId);
+      cache.invalidate('advice:' + studentId);
       if (wx.disableAlertBeforeUnload) wx.disableAlertBeforeUnload();
       wx.showToast({ title: '记录已保存', icon: 'none' });
       wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/logs/index' }) });

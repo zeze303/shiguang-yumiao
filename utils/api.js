@@ -1,5 +1,6 @@
 const request = require('./request');
 const config = require('../config');
+const cache = require('./cache');
 const { uuid } = require('./idempotency');
 const fields = ['psychology', 'aesthetic', 'finance', 'behavior'];
 const labels = ['心理', '美育', '财商', '行为'];
@@ -93,7 +94,9 @@ function student(raw, relations) {
   };
 }
 function log(raw) {
+  if (raw.risk) cache.set('log-risk:' + raw.id, raw.risk, 24 * 60 * 60 * 1000);
   return {
+    risk: raw.risk || cache.get('log-risk:' + raw.id),
     ...raw,
     student_id: value(raw, 'studentId', 'student_id', null),
     volunteer_id: value(raw, 'volunteerId', 'volunteer_id', null),
@@ -238,6 +241,17 @@ module.exports = {
       data: { studentId },
       headers: { 'Idempotency-Key': key }
     }),
+  trend: (studentId, key = uuid()) =>
+    request('/ai/trend', {
+      method: 'POST', data: { studentId }, headers: { 'Idempotency-Key': key }
+    }),
+  createPlan: (studentId, key = uuid()) =>
+    request('/plans', {
+      method: 'POST', data: { studentId }, headers: { 'Idempotency-Key': key }
+    }),
+  plans: (studentId) => request('/plans', { data: { student_id: studentId } }).then(list),
+  updatePlan: (id, items) =>
+    request('/plans/' + encodeURIComponent(id), { method: 'PATCH', data: { items } }),
   overview: async () => {
     const [raw, rows, students, links] = await Promise.all([
       request('/admin/overview'),

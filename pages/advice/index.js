@@ -5,7 +5,7 @@ const api = require('../../utils/api'),
 const TTL = 60000;
 
 Page({
-  data: { status: 'loading', student: null, suggestion: null, busy: false, error: '' },
+  data: { status: 'loading', student: null, suggestion: null, busy: false, error: '', planBusy: false, planError: '', planAdded: false },
   lastLoadAt: 0,
   async onLoad(q) {
     this.id = q.id;
@@ -65,6 +65,23 @@ Page({
       });
     } finally {
       this.setData({ busy: false });
+    }
+  },
+  async addPlan() {
+    if (!this.id || this.data.planBusy || this.data.planAdded) return;
+    if (!(await ui.guard(this))) return;
+    this.setData({ planBusy: true, planError: '' });
+    try {
+      await api.createPlan(this.id,
+        idempotency.operation(this, 'planOperation', { studentId: this.id }));
+      idempotency.clear(this, 'planOperation');
+      this.setData({ planAdded: true });
+      wx.showToast({ title: '已加入陪伴计划', icon: 'none' });
+    } catch (e) {
+      if (ui.authError(this, e)) return;
+      this.setData({ planError: ui.errorMessage(e) });
+    } finally {
+      this.setData({ planBusy: false });
     }
   },
   copy() {

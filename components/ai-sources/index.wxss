@@ -1,0 +1,7 @@
+.sources { margin-top: 24rpx; border-top: 2rpx solid var(--border-default); }
+.toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 88rpx; padding: 16rpx 0; background: transparent; color: var(--text-primary); font-size: 26rpx; text-align: left; line-height: 1.6; border-radius: 0; }
+.toggle::after { border: 0; }
+.arrow { width: 28rpx; height: 28rpx; transform: rotate(90deg); }
+.arrow.expanded { transform: rotate(-90deg); }
+.entry { padding: 16rpx 0; font-size: 26rpx; line-height: 1.8; color: var(--text-primary); overflow-wrap: break-word; }
+.period { color: var(--text-secondary); font-size: 24rpx; }

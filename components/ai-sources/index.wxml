@@ -1,0 +1,12 @@
+<view wx:if="{{entries.length}}" class="sources">
+  <button class="toggle" bindtap="toggle" aria-label="{{expanded?'收起依据记录':'展开依据记录'}}">
+    <text>依据了这些记录</text>
+    <image class="arrow {{expanded?'expanded':''}}" src="/assets/icons/arrow.svg" />
+  </button>
+  <view wx:if="{{expanded}}">
+    <view wx:for="{{entries}}" wx:key="index" class="entry">
+      <view class="period">{{item.period}}</view>
+      <view>{{item.excerpt}}</view>
+    </view>
+  </view>
+</view>

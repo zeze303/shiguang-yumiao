@@ -52,6 +52,8 @@
     ]
   },
   "usingComponents": {
+    "ai-sources": "/components/ai-sources/index",
+    "risk-card": "/components/risk-card/index",
     "state-view": "/components/state-view/index",
     "child-card": "/components/child-card/index",
     "role-tabs": "/custom-tab-bar/index"

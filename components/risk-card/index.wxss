@@ -1,0 +1,4 @@
+.risk { display: flex; align-items: flex-start; gap: 16rpx; padding: 28rpx; margin: 24rpx 0; border: 2rpx solid #e8d59f; border-radius: 20rpx; background: #fff8e5; color: #71551d; font-size: 28rpx; line-height: 1.8; }
+.risk.critical { background: #fff0ed; border-color: #efc4bc; color: #8b3028; }
+.icon { width: 36rpx; height: 36rpx; flex-shrink: 0; margin-top: 6rpx; }
+.disclaimer { margin-top: 12rpx; font-size: 24rpx; }

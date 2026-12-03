@@ -79,6 +79,7 @@
         class="small"
       >AI 生成 · 仅供参考，非专业诊断。{{suggestion.sourcePeriod ? '来源周期：'+suggestion.sourcePeriod : '接口尚未提供建议来源周期。'}}</view>
     </view>
+    <ai-sources sources="{{suggestion.sources}}" />
     <view
       wx:if="{{error}}"
       class="error-inline"
@@ -93,5 +94,7 @@
       class="btn full section"
       bindtap="log"
     >记下这次陪伴</button>
+    <view wx:if="{{planError}}" class="error-inline">{{planError}}</view>
+    <button class="btn full section" bindtap="addPlan" loading="{{planBusy}}" disabled="{{planBusy || planAdded}}">{{planBusy?'正在生成陪伴计划':planAdded?'已加入陪伴计划':'加入陪伴计划'}}</button>
   </block>
 </view>
