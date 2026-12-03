@@ -22,7 +22,7 @@ Page({
       this.setData({
         status: this.data.profile ? 'ready' : 'empty',
         error: '',
-        initial: ((this.data.profile && this.data.profile.name) || '苗').slice(0, 1),
+        initial: (Array.from(String((this.data.profile && this.data.profile.name) || '苗').replace(/[*＊\s]/g, ''))[0]) || '苗',
         menus:
           this.data.role === 'admin'
             ? [
