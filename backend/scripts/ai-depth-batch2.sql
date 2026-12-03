@@ -1,7 +1,7 @@
 -- AI depth batch 2: pending manual production execution. Do not execute automatically.
 create table if not exists public.app_ai_plans (
   id uuid primary key default gen_random_uuid(),
-  student_id uuid not null,
+  student_id text not null,
   volunteer_id uuid not null,
   period text,
   items jsonb not null default '[]'::jsonb,
