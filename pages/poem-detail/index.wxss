@@ -6,3 +6,5 @@
 .reading-cover-wrap { position: relative; }
 .reading-cover { height: 370rpx; }
 .reading-cover-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(184,134,46,.08), rgba(184,134,46,.24)); pointer-events: none; }
+
+.cover-tip { margin: 12rpx 0 0; font-size: 22rpx; color: rgba(36,22,13,.52); letter-spacing: .04em; text-align: center; }

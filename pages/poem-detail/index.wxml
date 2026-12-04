@@ -29,6 +29,7 @@
         binderror="coverError"
       />
       </view>
+      <view wx:if="{{coverPending}}" class="cover-tip">封面正在生成，稍后自动更新</view>
       <view class="gold-rule" />
       <view
         class="poem-reading"
