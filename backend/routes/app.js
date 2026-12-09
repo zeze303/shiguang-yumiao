@@ -181,7 +181,7 @@ router.post('/plans', async (req, res) => {
     if (!stored) return fail(res, 404, '本期陪伴计划尚未更新，请联系管理员');
     return ok(res, safePlan(stored, student));
   }
-  const plan = await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'plan', studentId: student.id }, () => companionAI.generatePlan(student, req.volunteer));
+  const plan = await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'plan', studentId: student.id }, () => companionAI.generatePlan(student, req.volunteer, { skipSimilar: pregen.isExperience(req) }));
   // Re-read checks so an idempotent replay does not overwrite the client with stale completion state.
   return ok(res, safePlan(await db.getPlan(plan.id) || plan, student));
 });
@@ -208,7 +208,7 @@ router.post('/ai/suggest', async (req, res) => {
     if (!stored) return fail(res, 404, '本期陪伴建议尚未更新，请联系管理员');
     return ok(res, stored);
   }
-  return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'suggest', studentId: student.id }, () => companionAI.generateSuggest(student, req.volunteer)));
+  return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'suggest', studentId: student.id }, () => companionAI.generateSuggest(student, req.volunteer, true, { skipSimilar: pregen.isExperience(req) })));
 });
 router.post('/ai/trend', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);

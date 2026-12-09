@@ -110,7 +110,7 @@ async function contextFor(student, volunteer, period, trend = false) {
   const scores = latest ? scoring.extractDims(latest) : null;
   return { age: Number.isInteger(student.age) && student.age >= 0 && student.age <= 18 ? student.age : null, gender: ['男', '女'].includes(student.gender) ? student.gender : null, scores, level: latest ? scoring.getLevel(scoring.calcOverallFromRecord(latest))?.label ?? null : null, materials: safe, crisis, risk, ...(trend ? { periods: privacy.sanitize(periods, student), recentLogs: safe.filter(row => row.sourceType === 'log').map(row => row.content.slice(0, 200)) } : {}) };
 }
-async function generateSuggest(student, volunteer, persist = true) {
+async function generateSuggest(student, volunteer, persist = true, opts = {}) {
   const context = await contextFor(student, volunteer);
   const crisis = context.crisis;
   const sources = sourcesFor(context, student);
@@ -137,7 +137,7 @@ async function generateSuggest(student, volunteer, persist = true) {
     // Check the intermediate exit before it can become input to another model call.
     if (!privacy.isSafe(value, student)) return fallback();
     if (!await allowed(value, volunteer)) return fallback();
-    if (ai.tooSimilar(value, history)) {
+    if (ai.tooSimilar(value, history) && !opts.skipSimilar) {
       const safeCandidate = privacy.sanitize(value, student);
       value = await ai.generateSuggest({ ...context, recentLogs: summary }, history.concat([safeCandidate]));
     }
@@ -145,7 +145,7 @@ async function generateSuggest(student, volunteer, persist = true) {
     if (summaryFailed) return fallback();
     throw error;
   }
-  if (ai.tooSimilar(value, history)) return fallback();
+  if (ai.tooSimilar(value, history) && !opts.skipSimilar) return fallback();
   if (crisis) {
     value.status += ai.CRISIS_GUIDANCE;
     if (!value.cautions.includes(ai.CRISIS_GUIDANCE)) value.cautions.push(ai.CRISIS_GUIDANCE);
@@ -180,8 +180,8 @@ async function generateTrend(student, volunteer) {
   await db.createAiSuggestion({ studentId: student.id, volunteerId: volunteer.id, kind: 'trend', content: result, model: ai.MODEL });
   return result;
 }
-async function generatePlan(student, volunteer) {
-  const suggestion = await generateSuggest(student, volunteer, false);
+async function generatePlan(student, volunteer, opts = {}) {
+  const suggestion = await generateSuggest(student, volunteer, false, opts);
   const items = suggestion.activities.map(text => ({
     id: require('node:crypto').randomUUID(),
     text: `AI 生成：${text}`,
