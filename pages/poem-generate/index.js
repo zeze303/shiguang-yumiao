@@ -95,7 +95,7 @@ Page({
           (p) => p.period === period && p.title === result.title && p.content === result.content
         );
       if (!poem)
-        throw new Error('诗文已返回，但列表尚未确认保存结果。请稍后查看列表，避免重复生成。');
+        throw new Error('诗文已返回，但列表尚未确认保存结果。请稍后查看列表。');
       this.poemOperation = null;
       idempotency.clear(this, 'poemOperation');
       this.setData({ uncertain: false });
@@ -122,6 +122,6 @@ Page({
     wx.switchTab({ url: '/pages/poems/index' });
   },
   help() {
-    ui.info('还需要成长的线索', '请联系管理者补充成长观察后再生成。');
+    ui.info('还需要成长的线索', '请联系管理者补充成长观察。');
   }
 });

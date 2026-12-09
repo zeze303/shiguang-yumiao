@@ -184,7 +184,7 @@
       </block>
       <view wx:elif="{{trendStatus==='empty'}}" class="notice">{{trendError}}</view>
       <view wx:else class="error-inline">{{trendError}}<button class="text-btn" bindtap="loadTrend">重试解读</button></view>
-      <view class="small">AI 解读仅供参考，非专业诊断</view>
+      <view class="small">解读仅供参考，不作为评估依据</view>
     </view>
     <view
       class="card section"
@@ -194,10 +194,10 @@
       >
         <view
           class="section-title"
-        >AI 状态解读</view>
+        >本期变化解读</view>
         <view
           class="tag ai"
-        >AI 生成</view>
+        >已整理</view>
       </view>
       <view
         wx:if="{{aiBusy}}"
@@ -220,7 +220,7 @@
         >重新整理建议</button></view>
       <view
         class="small"
-      >仅供参考，非专业诊断。来源周期以接口返回为准。</view>
+      >仅供参考，不作为评估依据。来源周期以接口返回为准。</view>
       <button
         class="text-btn"
         bindtap="advice"

@@ -8,6 +8,7 @@ const fail = (res, status, message) => res.status(status).json({ success: false,
 const ok = (res, data) => res.json({ success: true, data });
 const privacy = require('../services/privacy');
 const aiUsage = require('../services/aiUsage');
+const pregen = require('../services/pregen');
 const { detectRisk } = require('../services/risk');
 
 router.post('/login', async (req, res) => {
@@ -175,6 +176,11 @@ function safePlan(plan, student) {
 router.post('/plans', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
+  if (pregen.enabled()) {
+    const stored = await pregen.latestPlan(student.id);
+    if (!stored) return fail(res, 404, '本期陪伴计划尚未更新，请联系管理员');
+    return ok(res, safePlan(stored, student));
+  }
   const plan = await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'plan', studentId: student.id }, () => companionAI.generatePlan(student, req.volunteer));
   // Re-read checks so an idempotent replay does not overwrite the client with stale completion state.
   return ok(res, safePlan(await db.getPlan(plan.id) || plan, student));
@@ -197,17 +203,32 @@ router.patch('/plans/:id', async (req, res) => {
 router.post('/ai/suggest', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
+  if (pregen.enabled()) {
+    const stored = await pregen.latestSuggestion(student.id, 'suggest');
+    if (!stored) return fail(res, 404, '本期陪伴建议尚未更新，请联系管理员');
+    return ok(res, stored);
+  }
   return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'suggest', studentId: student.id }, () => companionAI.generateSuggest(student, req.volunteer)));
 });
 router.post('/ai/trend', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
+  if (pregen.enabled()) {
+    const stored = await pregen.latestSuggestion(student.id, 'trend');
+    if (!stored) return fail(res, 404, '本期成长解读尚未更新，请联系管理员');
+    return ok(res, stored);
+  }
   return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'trend', studentId: student.id }, () => companionAI.generateTrend(student, req.volunteer)));
 });
 router.post('/ai/poem', async (req, res) => {
   if (!validText(req.body?.period, 64)) return fail(res, 400, 'period 必须为非空字符串且不超过64字');
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
+  if (pregen.enabled()) {
+    const stored = await pregen.latestPoem(student.id);
+    if (!stored) return fail(res, 404, '本期成长诗尚未更新，请联系管理员');
+    return ok(res, stored);
+  }
   const checked = await contentSecurity.checkText(req.body.period, req.volunteer.openid);
   if (!checked.allowed) return fail(res, 422, '周期内容未通过审核');
   return ok(res, await aiUsage.run(req.volunteer.id, req.get('Idempotency-Key'), { kind: 'poem', studentId: student.id, period: req.body.period.trim() }, () => companionAI.generatePoem(student, req.volunteer, req.body.period.trim())));

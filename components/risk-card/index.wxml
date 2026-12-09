@@ -2,6 +2,6 @@
   <image class="icon" src="/assets/icons/alert-active.svg" />
   <view>
     <view>{{risk.level==='critical'?'记录中出现需要立即关注的内容，请尽快联系监护人/老师。':'观察到一些需要留意的线索。建议与监护人/老师沟通。'}}</view>
-    <view class="disclaimer">AI 仅提示线索，不作诊断</view>
+    <view class="disclaimer">仅提示线索，不作诊断</view>
   </view>
 </view>

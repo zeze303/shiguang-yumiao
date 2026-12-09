@@ -90,7 +90,7 @@
     </view>
     <view
       class="notice"
-    >生成的诗歌会保存到成长诗列表，可在阅读后预览匿名分享卡。封面缺失不影响诗文阅读。</view>
+    >整理后的诗歌会保存到成长诗列表，可在阅读后预览匿名分享卡。封面缺失不影响诗文阅读。</view>
     <view
       wx:if="{{error}}"
       class="error-inline"
@@ -115,6 +115,6 @@
       class="btn"
       disabled="{{status!=='ready' || busy || !basis || periodBusy}}"
       bindtap="submit"
-    >{{busy?'正在生成诗文':error?'重试本次生成':'生成成长诗'}}</button>
+    >{{busy?'正在整理诗文':error?'重试':'查看本期成长诗'}}</button>
   </view>
 </view>

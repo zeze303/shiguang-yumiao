@@ -42,7 +42,7 @@
           >写给{{poem.student_name || '正在长大的你'}} · {{poem.period}}</text>
           <view
             class="tag ai"
-          >AI 生成</view>
+          >已收录</view>
         </view>
         <view
           class="poem-title"
@@ -53,7 +53,7 @@
         <view
           class="signature"
         >这首诗，来自观察与陪伴留下的足迹。
-诗文由 AI 生成，{{poem.cover_url?'封面由接口提供':'封面为本地品牌插画'}}。</view>
+诗文来自成长观察与陪伴记录的整理，{{poem.cover_url?'封面由接口提供':'封面为本地品牌插画'}}。</view>
       </view>
     </view>
     <ai-sources sources="{{poem.sources}}" />

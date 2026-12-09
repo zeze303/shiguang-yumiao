@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "生成成长诗",
+  "navigationBarTitleText": "本期成长诗",
   "enablePullDownRefresh": false,
   "usingComponents": {
     "skeleton": "/components/skeleton/index"

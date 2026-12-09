@@ -91,7 +91,7 @@
           >{{item.student_name}} · {{item.period}} · {{item.date}}</text>
           <view
             class="tag ai"
-          >AI 生成诗文</view>
+          >已收录诗文</view>
         </view>
       </view>
     </button>

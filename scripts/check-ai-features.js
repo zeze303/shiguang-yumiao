@@ -44,7 +44,7 @@ module.exports = async function checkAiFeatures() {
       assert(fs.readFileSync(path.join(__dirname, '../pages', page, 'index.wxml'), 'utf8').includes('sources="{{' + binding + '}}"'));
     }
     const riskMarkup = fs.readFileSync(path.join(__dirname, '../components/risk-card/index.wxml'), 'utf8');
-    for (const text of ['attention', 'critical', 'AI 仅提示线索，不作诊断', '请尽快联系监护人/老师']) assert(riskMarkup.includes(text));
+    for (const text of ['attention', 'critical', '仅提示线索，不作诊断', '请尽快联系监护人/老师']) assert(riskMarkup.includes(text));
     const child = makePage('child-detail'); cache.clear();
     response = { summary: '变化', highlights: ['主动分享'], concerns: [], suggestions: ['一起画画'], sources: [], risk: { level: 'attention' } };
     await child.loadTrend(); assert.equal(child.data.trendStatus, 'ready');

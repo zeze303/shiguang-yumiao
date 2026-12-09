@@ -13,7 +13,7 @@
     <view class="guest-slogan serif">心自成诗</view>
     <view
       class="intro-copy"
-    >面向乡村留守儿童帮扶志愿者的 AI 陪伴助手。</view>
+    >面向乡村留守儿童帮扶志愿者的陪伴助手。</view>
     <image
       class="landscape"
       src="/assets/landscape.svg"
@@ -34,7 +34,7 @@
     >以成长观察与陪伴记录为依据，帮助志愿者理解孩子的变化、准备陪伴活动，并把成长的片段写成诗。</view>
     <view
       class="small"
-    >AI 建议仅供参考，非专业诊断。孩子档案与陪伴内容仅向获得授权的服务成员开放。</view>
+    >所有内容仅供参考，不作为评估依据。孩子档案与陪伴内容仅向获得授权的服务成员开放。</view>
   </view>
   <view
     class="section-head section"
