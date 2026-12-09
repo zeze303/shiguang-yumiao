@@ -176,7 +176,7 @@ function safePlan(plan, student) {
 router.post('/plans', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
-  if (pregen.enabled()) {
+  if (pregen.enabled() && !pregen.isExperience(req)) {
     const stored = await pregen.latestPlan(student.id);
     if (!stored) return fail(res, 404, '本期陪伴计划尚未更新，请联系管理员');
     return ok(res, safePlan(stored, student));
@@ -203,7 +203,7 @@ router.patch('/plans/:id', async (req, res) => {
 router.post('/ai/suggest', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
-  if (pregen.enabled()) {
+  if (pregen.enabled() && !pregen.isExperience(req)) {
     const stored = await pregen.latestSuggestion(student.id, 'suggest');
     if (!stored) return fail(res, 404, '本期陪伴建议尚未更新，请联系管理员');
     return ok(res, stored);
@@ -213,7 +213,7 @@ router.post('/ai/suggest', async (req, res) => {
 router.post('/ai/trend', async (req, res) => {
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
-  if (pregen.enabled()) {
+  if (pregen.enabled() && !pregen.isExperience(req)) {
     const stored = await pregen.latestSuggestion(student.id, 'trend');
     if (!stored) return fail(res, 404, '本期成长解读尚未更新，请联系管理员');
     return ok(res, stored);
@@ -224,7 +224,7 @@ router.post('/ai/poem', async (req, res) => {
   if (!validText(req.body?.period, 64)) return fail(res, 400, 'period 必须为非空字符串且不超过64字');
   const student = await accessibleStudent(req, res, req.body?.studentId);
   if (!student) return;
-  if (pregen.enabled()) {
+  if (pregen.enabled() && !pregen.isExperience(req)) {
     const stored = await pregen.latestPoem(student.id);
     if (!stored) return fail(res, 404, '本期成长诗尚未更新，请联系管理员');
     return ok(res, stored);

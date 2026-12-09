@@ -27,6 +27,7 @@ function request(path, options = {}) {
           header: {
             ...headers,
             'content-type': 'application/json',
+            ...(config.experienceToken ? { 'X-Experience-Token': config.experienceToken } : {}),
             ...(auth && token ? { Authorization: 'Bearer ' + token } : {})
           },
           success(res) {

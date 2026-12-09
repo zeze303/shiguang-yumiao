@@ -11,6 +11,14 @@ function enabled() {
   return String(process.env.NODE_ENV || '').toLowerCase() === 'production';
 }
 
+// 体验版专用：带正确令牌的请求走实时生成，普通用户始终读预生成内容。
+function isExperience(req) {
+  const expected = String(process.env.EXPERIENCE_TOKEN || '').trim();
+  if (!expected) return false;
+  const got = req && typeof req.get === 'function' ? String(req.get('x-experience-token') || '').trim() : '';
+  return got.length > 0 && got === expected;
+}
+
 function newest(rows) {
   return [...rows].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0] || null;
 }
@@ -50,4 +58,4 @@ async function latestPlan(studentId) {
   return { ...row, items, preGenerated: true };
 }
 
-module.exports = { enabled, latestSuggestion, latestPoem, latestPlan };
+module.exports = { enabled, isExperience, latestSuggestion, latestPoem, latestPlan };

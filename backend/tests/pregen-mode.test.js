@@ -14,7 +14,21 @@ async function storage(t) {
   t.after(() => fs.rm(file, { force: true }));
 }
 
-test('预生成模式：生产环境默认开启，显式 live 关闭', () => {
+test('体验版令牌：未配置时一律不走 live，令牌匹配才放行', () => {
+  const original = process.env.EXPERIENCE_TOKEN;
+  const fakeReq = token => ({ get: name => (name.toLowerCase() === 'x-experience-token' ? token : '') });
+  delete process.env.EXPERIENCE_TOKEN;
+  assert.equal(pregen.isExperience(fakeReq('abc')), false);
+  process.env.EXPERIENCE_TOKEN = 'secret-demo';
+  assert.equal(pregen.isExperience(fakeReq('secret-demo')), true);
+  assert.equal(pregen.isExperience(fakeReq('secret-demo ')), true);
+  assert.equal(pregen.isExperience(fakeReq('wrong')), false);
+  assert.equal(pregen.isExperience(fakeReq('')), false);
+  assert.equal(pregen.isExperience({}), false);
+  if (original === undefined) delete process.env.EXPERIENCE_TOKEN; else process.env.EXPERIENCE_TOKEN = original;
+});
+
+test('预生成模式默认开启，仅 AI_MODE=live 时关闭', () => {
   const env = process.env.AI_MODE;
   const nodeEnv = process.env.NODE_ENV;
   delete process.env.AI_MODE;
